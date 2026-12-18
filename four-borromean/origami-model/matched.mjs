@@ -190,7 +190,7 @@ const target = (t, k) => {
   const step = 360 / k;
   return Math.round(t / step) * step;
 };
-function project(arc, want, rounds = 40) {
+export function project(arc, want, rounds = 40) {
   // Newton on one equation in six unknowns: move along the gradient only.
   let a = arc.map((p) => p.slice());
   for (let r = 0; r < rounds; r++) {
@@ -304,7 +304,7 @@ const pick = Object.entries(out).sort((a, b) => b[1].score - a[1].score)[0];
 console.log(`\nbest: ${pick[0]}-fold`);
 writeFileSync(new URL('./matched.json', import.meta.url), JSON.stringify(
   Object.fromEntries(Object.entries(out).map(([k, v]) => [k, {
-    arc: v.arc.map((p) => p.map((x) => +x.toFixed(6))), twist: +v.twist.toFixed(6),
+    arc: v.arc, twist: +v.twist.toFixed(6),
     score: +v.score.toFixed(5), gap: +v.gap.toFixed(5), r: +v.kg.r.toFixed(6), turn: +v.kg.turn.toFixed(4),
     pair: +v.pair.toFixed(6),
   }])), null, 1) + '\n');

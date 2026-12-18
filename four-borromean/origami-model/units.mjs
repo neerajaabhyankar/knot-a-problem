@@ -129,7 +129,7 @@ export function tongueFor(rings, u, sections, { inset = 0.004, fill = 0.32 } = {
     // The clip parameters carry straight over to the host's own face: folding
     // is an isometry along the face, so "the middle 30% of the fold line" means
     // the same thing on both sides of it.
-    if (!best || width > best.width)
+    if (!best || width > best.width + 1e-9)
       best = { face: j, width, full: len(sub(q, p)), from, to };
   }
   if (!best) return { face: null, width: 0 };
