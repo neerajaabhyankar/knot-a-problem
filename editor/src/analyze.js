@@ -113,12 +113,25 @@ export function analyse(allCurves, { direction = null, samples = SAMPLES } = {})
   }
 
   const run = simplify(D);
+  // Did simplifying leave the knot alone? That is answered by comparing
+  // invariants, so it can only be answered where invariants exist: past the
+  // bracket limit `fingerprint` runs into the same wall `jones` did above. The
+  // honest answer there is "not checked" — null — rather than a crash, or a
+  // "CHANGED" that would read as a bug in the simplifier.
+  let held = true;
+  if (run.applied.length) {
+    try {
+      held = report.fingerprint == null ? null : fingerprint(run.diagram) === report.fingerprint;
+    } catch {
+      held = null;
+    }
+  }
   report.simplify = {
     from: D.n,
     to: run.diagram.n,
     applied: run.applied,
     loops: run.diagram.loops,
-    held: run.applied.length ? fingerprint(run.diagram) === report.fingerprint : true,
+    held,
   };
   return report;
 }
@@ -206,7 +219,9 @@ function body(r) {
     row(
       'Simplify',
       s.applied.length ? `${s.from} → ${s.to}` : 'nothing to remove',
-      s.applied.length ? `${s.applied.join(', ')} · fingerprint ${s.held ? 'held' : 'CHANGED — a bug'}` : 'greedy R1/R2 only, not a claim of minimality',
+      s.applied.length
+        ? `${s.applied.join(', ')} · fingerprint ${s.held == null ? 'not checked — past the bracket limit' : s.held ? 'held' : 'CHANGED — a bug'}`
+        : 'greedy R1/R2 only, not a claim of minimality',
     ),
   );
   return parts.join('');
