@@ -47,6 +47,14 @@ So `segment, lift, segment` gives an N: two strokes and the fill between them.
 `arc, lift, arc, lift, arc` gives a trefoil: three strokes and three fills, each
 diving under. Same rule, different drawing.
 
+**Holding U** is the second way to raise the same flag, without breaking the
+stroke: whatever you sweep with U down dives under what it crosses. The marks
+are taken on the raw pen samples, but the stroke that gets stored is simplified
+down to a handful of control points — so the marked stretch is widened to whole
+simplified segments on the way through (`underFlags` in `simplify.js`). A dip
+that spans a little more arc than you drew is harmless; one that misses the
+crossing you aimed at is not.
+
 You never have to aim. Wherever you put the pen down, it continues from the live
 end.
 

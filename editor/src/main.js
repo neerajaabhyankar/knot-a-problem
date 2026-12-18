@@ -11,7 +11,7 @@ import { DEFAULT_COLOR, DEFAULT_RADIUS, PALETTE } from './theme.js';
 import { Viewer, sampleCurve, vec3 } from './viewer.js';
 import { EraseSession } from './eraser.js';
 import { fillRun, liftStroke } from './crossings.js';
-import { dedupe, simplifyStroke } from './simplify.js';
+import { dedupe, simplifyStroke, underFlags } from './simplify.js';
 import { smooth } from './smooth.js';
 import { closeSwatch, colorSwatch, menuSwatch, sizeSwatch } from './swatches.js';
 import { setupAnalyze } from './analyze.js';
@@ -44,11 +44,13 @@ let selection = new Set();
 
 // At most one strand is live: the one the next stroke continues. It always
 // grows from its last point, so grabbing the other end reverses it and there is
-// only ever one direction to think about. See design-drawing.md.
+// only ever one direction to think about. See strand-design.md.
 let live = null; // curve id, or null
 let pen = null; // [[px, py]] while the pointer is down
-// Points drawn with U held. `dedupe` and `rdp` return the very same point
-// objects rather than copies, so membership survives simplification untouched.
+// Pen samples taken with U held. `dedupe` and `rdp` return the very same point
+// objects rather than copies, so these stay recognisable in the simplified
+// stroke — but simplification *drops* most of them, so membership alone loses
+// the mark. `underFlags` reads them back by span instead. See strand-design.md.
 let penUnder = new Set();
 let underHeld = false;
 let drawColor = DEFAULT_COLOR; // what the next strand gets
@@ -312,7 +314,7 @@ function flashStatus(html) {
 // One concept: at most one strand is live, and the next stroke continues it.
 // The gap between the live end and where you put the pen down is filled with a
 // straight run, which passes under anything it crosses — that is what a break
-// in a knot diagram means. See design-drawing.md.
+// in a knot diagram means. See strand-design.md.
 
 /** The strand the next stroke continues, if there is one. */
 function liveCurve() {
@@ -363,10 +365,15 @@ function obstacles() {
   return out;
 }
 
-/** Screen points of the pen stroke, denoised and simplified. */
+/**
+ * Screen points of the pen stroke: the raw sweep, denoised, and the handful of
+ * control points simplification leaves of it. Both are returned because the U
+ * marks live on the raw samples and have to be read back across the gap.
+ */
 function penPoints() {
   const raw = dedupe(pen ?? [], 2);
-  return raw.length < 2 || pathLength(raw) < MIN_STROKE ? null : simplifyStroke(raw, 6, 4);
+  if (raw.length < 2 || pathLength(raw) < MIN_STROKE) return null;
+  return { raw, stroke: simplifyStroke(raw, 6, 4) };
 }
 
 /** One pen sample, remembering whether U was held as it was made. */
@@ -387,7 +394,7 @@ function showPen() {
  * Add one finished stroke to the live strand — or start a new strand with it.
  * The strand's existing points are never touched; this only ever appends.
  */
-function addStroke(stroke, marked = new Set()) {
+function addStroke(stroke, marked = []) {
   const curve = liveCurve();
   // The far end of the strand — for a brand-new one, where this stroke began.
   const head = curve ? viewer.project(vec3(curve.points[0])) : stroke[0];
@@ -396,7 +403,7 @@ function addStroke(stroke, marked = new Set()) {
   // A stretch goes under either because you lifted the pen across it, or because
   // you held U while drawing it. Same flag, two ways to raise it.
   let pts = stroke;
-  let isUnder = stroke.map((p) => marked.has(p));
+  let isUnder = stroke.map((_, i) => Boolean(marked[i]));
   let startDepth = 0;
 
   if (curve) {
@@ -461,14 +468,14 @@ function report({ crossings: n, under }, closed) {
 }
 
 function endPenStroke() {
-  const stroke = penPoints();
+  const swept = penPoints();
   const marked = penUnder;
   pen = null;
   penUnder = new Set();
   viewer.clearPreview();
   // Too short to be a stroke: that was a click, which finishes the strand.
-  if (!stroke) return finishStrand();
-  addStroke(stroke, marked);
+  if (!swept) return finishStrand();
+  addStroke(swept.stroke, underFlags(swept.raw, swept.stroke, marked));
 }
 
 // ---------- erasing ----------
