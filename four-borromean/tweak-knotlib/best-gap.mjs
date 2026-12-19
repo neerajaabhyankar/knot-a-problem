@@ -12,11 +12,11 @@
 // like by inflating the whole link, so the optimiser maximises gap/rms and the
 // table reports both.
 import { writeFileSync } from 'node:fs';
-import { optimise } from '../optimise-polygon.mjs';
-import { thinArc, fromArc, edgeClearance, selfEdgeClearance, edgeStats } from '../polygon.mjs';
-import { checkSymmetry } from '../tetra.mjs';
-import { idOf, REFERENCE, sublinks } from '../lib.mjs';
-import { allLinking } from '../linking.mjs';
+import { optimise } from '../lib/optimise-polygon.mjs';
+import { thinArc, fromArc, edgeClearance, selfEdgeClearance, edgeStats } from '../lib/polygon.mjs';
+import { checkSymmetry } from '../lib/tetra.mjs';
+import { idOf, REFERENCE, sublinks } from '../lib/identify.mjs';
+import { allLinking } from '../lib/linking.mjs';
 
 const r4 = (x) => Math.round(x * 1e4) / 1e4;
 const gapOf = (c) => Math.min(edgeClearance(c), selfEdgeClearance(c));

@@ -37,8 +37,8 @@ for, not assumed — among directions giving the fewest crossings it keeps the o
 whose worst feature is least bad. **Over and under are carried by the break
 alone**, so every figure reads in greyscale; colour only separates components.
 
-Run them from this directory with `node`. They import `../polygon.mjs`,
-`../tetra.mjs`, `../lib.mjs`, `../linking.mjs` and `../../knotlib`.
+Run them from this directory with `node`. They import `../lib/polygon.mjs`,
+`../lib/tetra.mjs`, `../lib/identify.mjs`, `../lib/linking.mjs` and `../../knotlib`.
 
 ## The supporting computations
 

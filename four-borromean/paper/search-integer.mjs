@@ -5,11 +5,11 @@
 // is the one that matters for a figure: the fewest crossings any direction
 // gives. Fewer crossings also means a simpler object, so this is not only
 // cosmetic.
-import { fromArc, edgeClearance, selfEdgeClearance } from '../polygon.mjs';
-import { checkSymmetry } from '../tetra.mjs';
-import { allLinking } from '../linking.mjs';
+import { fromArc, edgeClearance, selfEdgeClearance } from '../lib/polygon.mjs';
+import { checkSymmetry } from '../lib/tetra.mjs';
+import { allLinking } from '../lib/linking.mjs';
 import { choose } from './make-diagram.mjs';
-import { idOf, REFERENCE, sublinks } from '../lib.mjs';
+import { idOf, REFERENCE, sublinks } from '../lib/identify.mjs';
 import { writeFileSync } from 'node:fs';
 
 const R = 3;

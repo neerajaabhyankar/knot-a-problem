@@ -8,10 +8,10 @@
 //
 //     node check.mjs arc-12.json
 import { readFileSync } from 'node:fs';
-import { fromArc, edgeClearance, selfEdgeClearance, edgeStats } from '../polygon.mjs';
-import { checkSymmetry } from '../tetra.mjs';
-import { idOf, REFERENCE, sublinks } from '../lib.mjs';
-import { allLinking } from '../linking.mjs';
+import { fromArc, edgeClearance, selfEdgeClearance, edgeStats } from '../lib/polygon.mjs';
+import { checkSymmetry } from '../lib/tetra.mjs';
+import { idOf, REFERENCE, sublinks } from '../lib/identify.mjs';
+import { allLinking } from '../lib/linking.mjs';
 
 const file = process.argv[2];
 if (!file) { console.error('usage: node check.mjs arc-<n>.json'); process.exit(2); }

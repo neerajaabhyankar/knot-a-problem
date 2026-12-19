@@ -204,7 +204,7 @@
   },
   "origami_matched": {
    "title": "six corners, shaped so that the cross-section comes back to itself after two corners",
-   "origin": "four-borromean/origami-model/matched.mjs: the ring was moved until the cross-section, carried round the ring by reflections in the joint planes, returns to itself after two corners (a 120-degree turn, so an equilateral-triangle tube fits)",
+   "origin": "four-borromean/paper-model-matched-twist/matched.mjs: the ring was moved until the cross-section, carried round the ring by reflections in the joint planes, returns to itself after two corners (a 120-degree turn, so an equilateral-triangle tube fits)",
    "used_for": "the paper model",
    "known_problems": [
     "THE CLOSURE ARGUMENT THAT PICKED THIS SHAPE IS WRONG. It reflected in the plane whose normal is t_i - t_j (which maps one arm's direction of travel onto the next's). The plane a mitre joint actually lies on is the one bisecting the elbow between the two arm BODIES, normal t_i + t_j. With the plane used here, two arms that share a corner overlap by about 0.145 in these units (11.3 mm on a 181 mm model); with the correct plane they meet at 0.000.",

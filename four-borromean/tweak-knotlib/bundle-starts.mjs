@@ -13,7 +13,7 @@
 // script writes, as an earlier version did, destroys the shapes the first time
 // it runs twice.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { fromArc, edgeClearance, selfEdgeClearance } from '../polygon.mjs';
+import { fromArc, edgeClearance, selfEdgeClearance } from '../lib/polygon.mjs';
 import { clearest } from './fewest-crossings.mjs';
 
 const gapOf = (c) => Math.min(edgeClearance(c), selfEdgeClearance(c));

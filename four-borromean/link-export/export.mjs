@@ -6,10 +6,10 @@
 // run on it, and what is known to be wrong with it. Everything here is
 // computed on this run; nothing is copied in by hand.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { fromArc, edgeClearance, selfEdgeClearance } from '../polygon.mjs';
-import { checkSymmetry } from '../tetra.mjs';
-import { idOf, REFERENCE, sublinks } from '../lib.mjs';
-import { allLinking } from '../linking.mjs';
+import { fromArc, edgeClearance, selfEdgeClearance } from '../lib/polygon.mjs';
+import { checkSymmetry } from '../lib/tetra.mjs';
+import { idOf, REFERENCE, sublinks } from '../lib/identify.mjs';
+import { allLinking } from '../lib/linking.mjs';
 
 const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
 const add = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
@@ -80,7 +80,7 @@ const sceneFor = (shape, name, note) => ({
 
 const crossings = JSON.parse(readFileSync(new URL('../tweak-knotlib/fewest-crossings.json', import.meta.url), 'utf8'));
 const roomiest = JSON.parse(readFileSync(new URL('../tweak-knotlib/best-gap.json', import.meta.url), 'utf8'));
-const matched = JSON.parse(readFileSync(new URL('../origami-model/matched.json', import.meta.url), 'utf8'));
+const matched = JSON.parse(readFileSync(new URL('../paper-model-matched-twist/matched.json', import.meta.url), 'utf8'));
 
 const out = {
   what: 'A 4-component link with tetrahedral symmetry: no two rings are linked, and every three of them form the Borromean rings.',
@@ -106,7 +106,7 @@ out.shapes.max_clearance = {
 // 2. The shape the paper model was built on.
 out.shapes.origami_matched = {
   title: 'six corners, shaped so that the cross-section comes back to itself after two corners',
-  origin: 'four-borromean/origami-model/matched.mjs: the ring was moved until the cross-section, carried round the ring by reflections in the joint planes, returns to itself after two corners (a 120-degree turn, so an equilateral-triangle tube fits)',
+  origin: 'four-borromean/paper-model-matched-twist/matched.mjs: the ring was moved until the cross-section, carried round the ring by reflections in the joint planes, returns to itself after two corners (a 120-degree turn, so an equilateral-triangle tube fits)',
   used_for: 'the paper model',
   known_problems: [
     'THE CLOSURE ARGUMENT THAT PICKED THIS SHAPE IS WRONG. It reflected in the plane whose normal is t_i - t_j (which maps one arm\'s direction of travel onto the next\'s). The plane a mitre joint actually lies on is the one bisecting the elbow between the two arm BODIES, normal t_i + t_j. With the plane used here, two arms that share a corner overlap by about 0.145 in these units (11.3 mm on a 181 mm model); with the correct plane they meet at 0.000.',

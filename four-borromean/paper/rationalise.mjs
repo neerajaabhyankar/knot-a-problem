@@ -5,12 +5,12 @@
 // input gives rational output: all 24 vertices are rational, and every crossing
 // is then decided by exact arithmetic rather than by floating point.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { fromArc, edgeClearance, selfEdgeClearance, edgeStats } from '../polygon.mjs';
-import { checkSymmetry } from '../tetra.mjs';
-import { idOf, REFERENCE, sublinks } from '../lib.mjs';
-import { allLinking } from '../linking.mjs';
+import { fromArc, edgeClearance, selfEdgeClearance, edgeStats } from '../lib/polygon.mjs';
+import { checkSymmetry } from '../lib/tetra.mjs';
+import { idOf, REFERENCE, sublinks } from '../lib/identify.mjs';
+import { allLinking } from '../lib/linking.mjs';
 
-const seed = JSON.parse(readFileSync('../artifact-data.json','utf8')).p6.arc;
+const seed = JSON.parse(readFileSync('../data/artifact-data.json','utf8')).p6.arc;
 console.log('starting from', JSON.stringify(seed));
 
 const verify = (arc) => {

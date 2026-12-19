@@ -1,7 +1,7 @@
 # Corner tweaker — a scratch tool for making the diagram prettier
 
 Temporary, and deliberately outside everything else: this directory reads
-`../curves.json` and `../polygon.mjs` through `make-starts.mjs`, and writes
+`../data/curves.json` and `../lib/polygon.mjs` through `make-starts.mjs`, and writes
 nothing but its own files. `knotlib` and `editor` are untouched.
 
 ```sh
@@ -41,7 +41,7 @@ The drag is capped, and that cap is the whole safety argument:
 > `|d| ≤ 0.45·gap`, so `2|d| < gap`: **nothing can pass through anything.** The
 > link type is preserved by construction, not by re-checking afterwards.
 
-This is the same bound `../optimise-polygon.mjs` uses, applied to a pointer
+This is the same bound `../lib/optimise-polygon.mjs` uses, applied to a pointer
 instead of a random walk. The pointer is free to run ahead of the corner; the
 corner follows at that speed limit, which is what "my movement may be
 restricted" feels like in practice — tight spots move slowly.

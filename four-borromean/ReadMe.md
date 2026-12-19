@@ -3,9 +3,31 @@
 > **Status: solved, with one honest gap.** There is a 4-component link with
 > exact tetrahedral symmetry (|T| = 12) whose every 3-component sublink is the
 > Borromean rings. It is built, verified against `knotlib`, and shipped here as
-> `tetrahedral-4-borromean.knot.json`, five SVG views, and the scripts that
+> `data/tetrahedral-4-borromean.knot.json`, five SVG views, and the scripts that
 > produce and check it. The gap is named in §8 and it is a gap in the
 > *certificate*, not in the construction.
+
+## 0. Where everything is
+
+```
+lib/        the modules everything else imports — geometry, symmetry, clearance,
+            linking, rendering, and the knotlib questions (identify.mjs)
+scripts/    the things you run: the searches, the ranking, the deliverables, the tests
+data/       what they read and write — the shipped link lives in data/curves.json
+figures/    the SVG views and link-viewer.html
+
+paper/                       the write-up, its figures, and the exact integer model
+link-export/                 both shapes of the link as JSON, for anything outside this folder
+paper-model-zero-twist/      a foldable paper model; the published build page comes from here
+paper-model-matched-twist/   a second, independent paper model of the same link
+tweak/, tweak-knotlib/       browser tools for pushing the corners around by hand
+```
+
+The two paper models differ in how they close the mitre joint, not in what they
+build; each ReadMe says how, and neither supersedes the other. Everything in
+`scripts/` and `lib/` resolves its data relative to its own file, so it runs
+from any directory; the subfolders keep their own convention of being run from
+inside themselves.
 
 ## 1. The question
 
@@ -86,7 +108,7 @@ coordinate axes are coset representatives, each carrying F₁ to one of the othe
 
 So: **make one curve invariant under R, and generate the other three by those
 three rotations.** The result is T-invariant for free, at every parameter value,
-because there is nowhere for the symmetry to leak out of. `tetra.mjs` does this
+because there is nowhere for the symmetry to leak out of. `lib/tetra.mjs` does this
 and `checkSymmetry()` asserts it point-set-wise on all four generators — not as
 a tolerance, as exact float equality of the sorted coordinates.
 
@@ -134,7 +156,7 @@ intervals are **nested**, cyclically. The symmetry here forbids nesting. That is
 the whole obstruction, and it is why every attempt to draw this with flat
 triangles on faces comes out either falling apart or clasped.
 
-`scan.mjs` measures it: 132 configurations over radius and twist, and the answer
+`scripts/scan.mjs` measures it: 132 configurations over radius and twist, and the answer
 is **only ever** the 4-component unlink or a configuration with every pairwise
 linking number ±1. Nothing in between, which is what the proof predicts.
 
@@ -149,13 +171,13 @@ retracted claim, restated as something you can act on.
 
 ## 5. Finding one
 
-With corrugation allowed, `search.mjs` samples the ten parameters from a seeded
+With corrugation allowed, `scripts/search.mjs` samples the ten parameters from a seeded
 LCG (deterministic, so a hit can be quoted by index) and filters by cost:
 
 | filter | what it rejects | of 24,000 draws |
 |---|---|---|
 | clearance | strands closer than 0.06 — no link to speak of | 2,743 |
-| Gauss linking (`linking.mjs`) | any pair with lk ≠ 0 | 15,847 |
+| Gauss linking (`lib/linking.mjs`) | any pair with lk ≠ 0 | 15,847 |
 | crossing count | a sublink under 6 crossings, which cannot be Borromean | 61 |
 | `knotlib` fingerprint | 3,815 unlinks and 1,503 unreadable projections | 5,318 |
 | | **Borromean hits** | **31** |
@@ -165,13 +187,13 @@ The Gauss integral is the load-bearing filter and it costs no projection at all
 the Hopf link (1), Solomon's seal (2) and the Borromean fixture (0,0,0).
 
 Of the 31 hits, **25 survive** re-checking at 120 points per curve; the rest were
-aliasing at the search's coarse 48. `refine.mjs` then hill-climbs each for
-scale-free clearance and `pick.mjs` ranks the survivors by how far the whole
+aliasing at the search's coarse 48. `lib/refine.mjs` then hill-climbs each for
+scale-free clearance and `scripts/pick.mjs` ranks the survivors by how far the whole
 4-component diagram simplifies, because **legibility is crossing number**.
 
 ## 6. What came out
 
-`tetrahedral-4-borromean.knot.json` — four curves, 180 points each, loadable
+`data/tetrahedral-4-borromean.knot.json` — four curves, 180 points each, loadable
 straight into the editor.
 
 ```
@@ -191,9 +213,9 @@ vertices. The `borromean` fixture in `knotlib/test` cannot manage that: over
 4,000 sampled directions its three mutually perpendicular ellipses never project
 to fewer than 8.
 
-Views: `view-3fold.svg` (down a 3-fold axis, where the symmetry is plainest),
-`view-2fold.svg`, `view-generic.svg`, `sublink-borromean.svg` (one component
-dropped), `pair-unlinked.svg`.
+Views: `figures/view-3fold.svg` (down a 3-fold axis, where the symmetry is plainest),
+`figures/view-2fold.svg`, `figures/view-generic.svg`, `figures/sublink-borromean.svg` (one component
+dropped), `figures/pair-unlinked.svg`.
 
 **The picture is busy, and mostly that is honest rather than sloppy.** Each of
 the six pairs of components has to weave through two different Borromean triples,
@@ -239,7 +261,7 @@ very different numbers, and only the first one means anything. The link is about
 collide.
 
 Thinning alone left the coarse ones too tight to build (0.038 at 6 corners), so
-`optimise-polygon.mjs` widens the gap. **The step bound is the point.** If the
+`lib/optimise-polygon.mjs` widens the gap. **The step bound is the point.** If the
 closest approach is currently `c` and no corner moves more than `c/2`, then no
 point of any edge moves further either, so two strands that were `c` apart stay
 more than 0 apart: nothing can pass through anything, and the link type is
@@ -253,7 +275,7 @@ separately.
 **The cutting list.** A closed polygon in space is fixed, up to rigid motion, by
 three numbers per corner: the edge length leaving it, the turn angle through it,
 and the torsion — how far the next edge rotates out of the plane of the previous
-two. `recipe.mjs` emits them. Because each ring is 3-fold symmetric only `m/3`
+two. `scripts/recipe.mjs` emits them. Because each ring is 3-fold symmetric only `m/3`
 rows are distinct, and all four rings are congruent, so the 6-corner model's
 entire specification is two rows built twelve times:
 
@@ -294,7 +316,7 @@ three of them are already on the roadmap:
 
 - **R3 in `moves.js`** (plan step 1's leftover). Closes §8 outright: the reduced
   diagrams stall on R3 and nothing else.
-- **`relax.js`** (plan step 3). `relaxsym.mjs` here is a stand-in and a weak one
+- **`relax.js`** (plan step 3). `lib/relaxsym.mjs` here is a stand-in and a weak one
   — it descends on length-over-clearance in the symmetric subspace and on the
   chosen configuration it moves nothing, having started at a local minimum. The
   symmetric case is *easier* than the general one, incidentally, and might be
@@ -311,7 +333,7 @@ three of them are already on the roadmap:
 
 ## 10. Two roughnesses found in `knotlib`
 
-Both are worked around locally in `lib.mjs`; neither is fixed here, because
+Both are worked around locally in `lib/identify.mjs`; neither is fixed here, because
 nothing in this directory should reach into `knotlib`.
 
 1. **`choose()` dies on a direction that `project()` accepted.** `project()`
@@ -333,60 +355,60 @@ nothing in this directory should reach into `knotlib`.
 
 | file | what |
 |---|---|
-| `tetra.mjs` | the tetrahedron, the group, the equivariant seed, `checkSymmetry` |
-| `linking.mjs` | Gauss linking straight off the curves — the fast reject |
-| `lib.mjs` | tolerant projection, fingerprints, the Borromean reference |
-| `scan.mjs` | the flat-triangle sweep of §4 |
-| `search.mjs` | the seeded random search of §5 |
-| `refine.mjs`, `pick.mjs`, `best.mjs`, `polish.mjs` | hill-climb and rank |
-| `relaxsym.mjs` | equivariant ropelength descent — the `relax.js` stand-in |
-| `verify.mjs`, `reduce.mjs` | the checks of §6 and §8 |
-| `render.mjs`, `final.mjs` | the SVGs and the scene file |
-| `polygon.mjs` | thinning, and edge-to-edge clearance |
-| `search-polygon.mjs` | the corner-count sweep of §7 |
-| `optimise-polygon.mjs` | the bounded-step widening of §7 |
-| `recipe.mjs` | edge length, turn angle and torsion — the cutting list |
-| `artifact-data.mjs` | what the published page is built from |
-| `test.mjs` | the whole claim, as one falsifiable run |
+| `lib/tetra.mjs` | the tetrahedron, the group, the equivariant seed, `checkSymmetry` |
+| `lib/linking.mjs` | Gauss linking straight off the curves — the fast reject |
+| `lib/identify.mjs` | tolerant projection, fingerprints, the Borromean reference |
+| `scripts/scan.mjs` | the flat-triangle sweep of §4 |
+| `scripts/search.mjs` | the seeded random search of §5 |
+| `lib/refine.mjs`, `scripts/pick.mjs`, `scripts/best.mjs`, `scripts/polish.mjs` | hill-climb and rank |
+| `lib/relaxsym.mjs` | equivariant ropelength descent — the `relax.js` stand-in |
+| `lib/verify.mjs`, `scripts/reduce.mjs` | the checks of §6 and §8 |
+| `lib/render.mjs`, `scripts/final.mjs` | the SVGs and the scene file |
+| `lib/polygon.mjs` | thinning, and edge-to-edge clearance |
+| `scripts/search-polygon.mjs` | the corner-count sweep of §7 |
+| `lib/optimise-polygon.mjs` | the bounded-step widening of §7 |
+| `scripts/recipe.mjs` | edge length, turn angle and torsion — the cutting list |
+| `scripts/artifact-data.mjs` | what the published page is built from |
+| `scripts/test.mjs` | the whole claim, as one falsifiable run |
 
 And the data, which the table above never covered. The pipeline runs left to
 right, each stage reading the previous stage's file:
 
 ```
-search.mjs x4 seeds  ->  hits-*.txt
-best.mjs             ->  candidates.json     (re-checks every hit at full resolution)
-pick.mjs             ->  ranked.json         (ranks by crossing number of the whole link)
-final.mjs            ->  curves.json         (relaxes the top-ranked one, writes deliverables)
-optimise-polygon.mjs ->  polygons.json
-artifact-data.mjs    ->  artifact-data.json  (+ recipe.mjs appends the cutting lists)
+scripts/search.mjs x4 seeds  ->  data/hits-*.txt
+scripts/best.mjs             ->  data/candidates.json  (re-checks every hit at full resolution)
+scripts/pick.mjs             ->  data/ranked.json      (ranks by crossing number of the whole link)
+scripts/final.mjs            ->  data/curves.json      (relaxes the top-ranked one, writes deliverables)
+lib/optimise-polygon.mjs     ->  data/polygons.json
+scripts/artifact-data.mjs    ->  data/artifact-data.json  (+ scripts/recipe.mjs appends the cutting lists)
 ```
 
 | file | what |
 |---|---|
-| `hits-*.txt` | raw search output, four seeds. Inputs, not logs: `best.mjs` globs them |
-| `candidates.json` | every hit, re-checked at a resolution the search could not afford |
-| `ranked.json` | those candidates ordered by how simple the full diagram gets |
-| **`curves.json`** | **the shipped link.** 4 rings x 180 points. Everything rests on this |
-| `polygons.json` | the widened 6- and 9-corner arcs |
-| `artifact-data.json` | one third of one ring per shape, plus cutting lists — what the page is built from |
-| `tetrahedral-4-borromean.knot.json` | the same link as an editor scene file |
-| `winner.json` | **a dead end.** See below |
+| `data/hits-*.txt` | raw search output, four seeds. Inputs, not logs: `scripts/best.mjs` globs them |
+| `data/candidates.json` | every hit, re-checked at a resolution the search could not afford |
+| `data/ranked.json` | those candidates ordered by how simple the full diagram gets |
+| **`data/curves.json`** | **the shipped link.** 4 rings x 180 points. Everything rests on this |
+| `data/polygons.json` | the widened 6- and 9-corner arcs |
+| `data/artifact-data.json` | one third of one ring per shape, plus cutting lists — what the page is built from |
+| `data/tetrahedral-4-borromean.knot.json` | the same link as an editor scene file |
+| `data/winner.json` | **a dead end.** See below |
 
 Two things about this worth knowing before you touch it.
 
-**`winner.json` is not the answer's parameters,** despite the name. `polish.mjs`
+**`data/winner.json` is not the answer's parameters,** despite the name. `scripts/polish.mjs`
 writes it and nothing reads it: the shipped curve comes down the other branch,
-through `ranked.json` and `final.mjs`. And `final.mjs` relaxes what it picks, so
-`wavyConfig(winner)` is not `curves.json` either — they differ by up to 1.6 in a
-coordinate. Anyone re-running `verify.mjs` on `winner.json` would be checking a
-different link from the shipped one. Either prune `polish.mjs` and `winner.json`,
-or wire `final.mjs` to read it; leaving both branches is the trap.
+through `data/ranked.json` and `scripts/final.mjs`. And `scripts/final.mjs` relaxes what it picks, so
+`wavyConfig(winner)` is not `data/curves.json` either — they differ by up to 1.6 in a
+coordinate. Anyone re-running `lib/verify.mjs` on `data/winner.json` would be checking a
+different link from the shipped one. Either prune `scripts/polish.mjs` and `data/winner.json`,
+or wire `scripts/final.mjs` to read it; leaving both branches is the trap.
 
-**The parameter family is no longer the whole story.** Everything from `scan.mjs`
-through `verify.mjs` works on `wavyConfig` — ten numbers. After `final.mjs`
+**The parameter family is no longer the whole story.** Everything from `scripts/scan.mjs`
+through `lib/verify.mjs` works on `wavyConfig` — ten numbers. After `scripts/final.mjs`
 relaxes, the link is 720 free coordinates constrained only by the group, and only
-`curves.json` describes it. `polygon.mjs` and `test.mjs` therefore read
-`curves.json`, never the parameters.
+`data/curves.json` describes it. `lib/polygon.mjs` and `scripts/test.mjs` therefore read
+`data/curves.json`, never the parameters.
 
 `node test.mjs` re-derives the verdict from the shipped curves and the shipped
 polygons in a few seconds. 38 checks.
@@ -397,6 +419,6 @@ polygons in a few seconds. 38 checks.
 — rotate the link, hide any one ring to see the Borromean rings underneath, and
 snap to the 3-fold and 2-fold axes. The **Shape** control switches between the
 smooth rings and the three verified polygons, with the cutting list beside it.
-Built by `link-viewer.html` from `artifact-data.json`, which stores one third of
+Built by `link-viewer.html` from `data/artifact-data.json`, which stores one third of
 one ring per shape and regenerates the other eleven twelfths with the same two
 group operations used here.

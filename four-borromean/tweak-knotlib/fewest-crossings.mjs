@@ -18,10 +18,10 @@
 //   - knotlib re-confirms all four sublinks at every chunk boundary; the last
 //     confirmed shape is what ships
 import { writeFileSync, readFileSync } from 'node:fs';
-import { thinArc, fromArc, edgeClearance, selfEdgeClearance, edgeStats } from '../polygon.mjs';
-import { checkSymmetry } from '../tetra.mjs';
-import { idOf, REFERENCE, sublinks } from '../lib.mjs';
-import { allLinking } from '../linking.mjs';
+import { thinArc, fromArc, edgeClearance, selfEdgeClearance, edgeStats } from '../lib/polygon.mjs';
+import { checkSymmetry } from '../lib/tetra.mjs';
+import { idOf, REFERENCE, sublinks } from '../lib/identify.mjs';
+import { allLinking } from '../lib/linking.mjs';
 
 const DIRS = 160;        // directions sampled when asking how busy a shape looks
 const FLOOR = 0.06;      // clearance a shipped shape must keep

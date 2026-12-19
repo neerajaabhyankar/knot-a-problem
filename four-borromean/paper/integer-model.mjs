@@ -1,9 +1,9 @@
 // The model the paper states: all 24 vertices have integer coordinates.
 import { writeFileSync } from 'node:fs';
-import { fromArc, edgeClearance, selfEdgeClearance, edgeStats } from '../polygon.mjs';
-import { checkSymmetry } from '../tetra.mjs';
-import { idOf, bestProjection, REFERENCE, sublinks } from '../lib.mjs';
-import { allLinking } from '../linking.mjs';
+import { fromArc, edgeClearance, selfEdgeClearance, edgeStats } from '../lib/polygon.mjs';
+import { checkSymmetry } from '../lib/tetra.mjs';
+import { idOf, bestProjection, REFERENCE, sublinks } from '../lib/identify.mjs';
+import { allLinking } from '../lib/linking.mjs';
 import { simplify } from '../../knotlib/index.js';
 
 const P = [3,-1,-1], Q = [-1,0,-2];        // the two generating corners
