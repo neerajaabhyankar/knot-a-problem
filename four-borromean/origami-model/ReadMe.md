@@ -3,6 +3,13 @@
 Four rings, six straight arms each, woven so that no two rings are linked but
 no three come apart. 24 tubes, **two patterns**, folded twelve times each.
 
+> **Two models, not one.** `../origami/` is a second, independent design for
+> the same link, and the one the published build page comes from. It walks the
+> ring to zero mitre twist so that any cross-section closes, which buys one
+> pattern for all 24 arms at the cost of a tighter weave (gap 0.092 of the
+> radius against its own 0.117 best). This folder instead keeps the twist and
+> picks a cross-section invariant under it. Neither supersedes the other.
+
 ```sh
 node matched.mjs 3 4 6      # search ring shapes whose joints can close; writes matched.json
 node design.mjs 3           # the chosen design, with every check
