@@ -1,0 +1,614 @@
+<title>Tetra-Borromean Paper Weave</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Source+Sans+3:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>:root {
+  --bg: #f6f4ee; --panel: #fffdf8; --ink: #1d2126; --muted: #5d6570; --rule: #d9d4c7; --grid: #ebe6da;
+  --accent: #2f6f8f; --ok: #2e7d4f; --bad: #b3261e; --mark: #fff2b3;
+  --ringA: #d2784b; --ringB: #5aa83a; --ringC: #2e9c9c; --ringD: #b24fb2;
+  --stage: #fbfaf6; --cut: #1d2126; --crease: #2f6f8f; --tab: #f1d9c9; --flap: #e8e2d2;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: "Source Sans 3", "Source Sans Pro", system-ui, -apple-system, Segoe UI, sans-serif;
+  --serif: "Source Serif 4", Georgia, serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #15181c; --panel: #1c2026; --ink: #e8e6e1; --muted: #a3a9b1; --rule: #343a42; --grid: #20252b;
+  --accent: #7fb8d6; --ok: #6cc48f; --bad: #ff8a80; --mark: #4a4216;
+  --stage: #171a1f; --cut: #e8e6e1; --crease: #7fb8d6; --tab: #4a3428; --flap: #2c3036; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #15181c; --panel: #1c2026; --ink: #e8e6e1; --muted: #a3a9b1; --rule: #343a42; --grid: #20252b;
+  --accent: #7fb8d6; --ok: #6cc48f; --bad: #ff8a80; --mark: #4a4216;
+  --stage: #171a1f; --cut: #e8e6e1; --crease: #7fb8d6; --tab: #4a3428; --flap: #2c3036; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+main { max-width: 1060px; margin: 0 auto; }
+header.top { padding-block: 40px 8px; border-bottom: 1px solid var(--rule); margin-bottom: 28px; }
+h1 { font: 600 2.1rem/1.15 var(--serif); margin: 0 0 8px; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font: 600 1.45rem/1.25 var(--serif); margin: 44px 0 10px; text-wrap: balance; }
+h3 { font: 600 1.05rem/1.3 var(--sans); margin: 22px 0 6px; }
+p, li { max-width: 68ch; }
+.lede { color: var(--muted); font-size: 1.08rem; max-width: 70ch; margin: 0; }
+.kicker { font: 600 0.74rem/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 18px 0 6px; padding: 0; list-style: none; }
+.stats li { font-size: 0.92rem; color: var(--muted); }
+.stats b { display: block; font: 600 1.25rem/1.2 var(--mono); color: var(--ink); }
+.num { font-family: var(--mono); font-size: 0.92em; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; }
+.callout { border-left: 3px solid var(--accent); background: var(--panel); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 14px 0; max-width: 72ch; }
+.callout.warn { border-left-color: var(--bad); }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 760px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.view { position: relative; background: var(--stage); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 24px 24px; }
+.view canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.view canvas:active { cursor: grabbing; }
+.view.tall { height: min(68vh, 560px); } .view.mid { height: min(56vh, 440px); }
+.view .hint { position: absolute; right: 10px; bottom: 8px; font-size: 0.75rem; color: var(--muted); pointer-events: none; }
+.view .badge { position: absolute; left: 10px; top: 10px; font: 600 0.8rem/1.3 var(--mono); background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 4px 8px; max-width: calc(100% - 20px); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 10px 0 0; }
+.controls label { font-size: 0.88rem; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+button, .chipbtn { font: 500 0.88rem/1 var(--sans); color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 999px; padding: 7px 12px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.on { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+button.ring { display: inline-flex; align-items: center; gap: 6px; }
+button.ring i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+input[type=range] { width: min(320px, 60vw); accent-color: var(--accent); }
+.svgwrap { overflow-x: auto; background: var(--stage); border: 1px solid var(--rule); border-radius: 10px; padding: 8px; }
+.svgwrap svg { display: block; max-width: none; }
+table { border-collapse: collapse; font-size: 0.9rem; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+th, td { border-bottom: 1px solid var(--rule); padding: 5px 10px 5px 0; text-align: left; vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; }
+td.num, th.num { text-align: right; font-family: var(--mono); }
+.pass { color: var(--ok); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
+ol.steps { padding-left: 1.3em; } ol.steps li { margin: 6px 0; }
+.steplist { max-height: 300px; overflow-y: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); }
+.steplist div { padding: 6px 10px; border-bottom: 1px solid var(--rule); font-size: 0.88rem; cursor: pointer; }
+.steplist div.cur { background: var(--mark); }
+.steplist .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+.small { font-size: 0.86rem; color: var(--muted); }
+code { font-family: var(--mono); font-size: 0.88em; }
+figure { margin: 0; } figcaption { font-size: 0.86rem; color: var(--muted); margin-top: 6px; max-width: 72ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 0; border-top: 2px solid currentColor; margin-right: 6px; vertical-align: 4px; }
+.legend .cut { color: var(--cut); } .legend .crease::before { border-top-style: dashed; } .legend .crease { color: var(--crease); }
+.legend .sw { display: inline-block; width: 14px; height: 10px; border: 1px solid var(--rule); border-radius: 2px; margin-right: -10px; vertical-align: -1px; }
+.chips { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.chip { position: absolute; transform: translate(4px, -50%); font: 700 11px/1.2 var(--mono); padding: 1px 4px; border-radius: 4px; background: var(--panel); border: 1px solid var(--rule); color: var(--ink); white-space: nowrap; }
+.chip.p { transform: translate(4px, 10%); border-color: var(--accent); }
+.chip.q { transform: translate(4px, -110%); border-color: var(--ringA); }
+.glossary dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; }
+.glossary dt { font-weight: 600; } .glossary dd { margin: 0; max-width: 70ch; }
+@media (max-width: 560px) { .glossary dl { grid-template-columns: minmax(0, 1fr); } .glossary dd { margin-bottom: 6px; } }
+table.marks td.num { white-space: nowrap; }
+.tpl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 18px 24px; align-items: start; margin: 14px 0 22px; }
+@media (max-width: 760px) { .tpl { grid-template-columns: minmax(0, 1fr); } }
+table.marks td, table.marks th { padding-right: 16px; }
+</style>
+<main>
+<header class="top">
+  <p class="kicker">Paper model · build guide</p>
+  <h1>Four rings, no two linked, any three Borromean</h1>
+  <p class="lede">The tetrahedral 4-Borromean link as 24 straight paper tubes. Every number and every picture on this page comes from the model the checks at the bottom were run on.</p>
+  <ul class="stats">
+    <li><b>290.3 mm</b>across</li>
+    <li><b>24 arms</b>12 from template R, 12 from L</li>
+    <li><b>15.3 · 15.3 · 26.3 mm</b>tube faces</li>
+    <li><b>1.82 mm</b>closest gap between rings</li>
+    <li><b>26 steps</b>each move checked</li>
+  </ul>
+</header>
+
+<h2>What you are building</h2>
+<div class="view tall" id="v-model"><span class="hint">drag to turn · click, then scroll to zoom</span></div>
+<div class="controls">
+  <button class="ring on" data-ring="0"><i style="background:var(--ringA)"></i>ring A</button><button class="ring on" data-ring="1"><i style="background:var(--ringB)"></i>ring B</button><button class="ring on" data-ring="2"><i style="background:var(--ringC)"></i>ring C</button><button class="ring on" data-ring="3"><i style="background:var(--ringD)"></i>ring D</button>
+  <button id="xray">see the tabs inside</button>
+  <button data-corner="0">a 55.4° corner</button><button data-corner="1">a 84.9° corner</button><button data-whole>whole model</button>
+</div>
+<p class="small">Four rings of six arms. Take any one ring away and the other three are the Borromean rings; no two rings are linked. Where two rings pass each other the paper is never closer than 1.82 mm.</p>
+
+<div class="card glossary">
+<h3 style="margin-top:0">Words used on this page</h3>
+<dl>
+<dt>Arm</dt><dd>One straight paper tube. Each ring has six, named by ring and position: A1…A6, B1…B6, C1…C6, D1…D6.</dd>
+<dt>Corner cut (mitre)</dt><dd>Where two arms meet, both ends are cut on a slant, and the two slanted ends are exactly the same shape, so they meet flush with nothing sticking out — like the corners of a picture frame. The flat face where they meet is the corner cut.</dd>
+<dt>R and L</dt><dd>The two templates. L is R's mirror image, like a left and a right glove. Arms 1, 3, 5 of every ring use R; arms 2, 4, 6 use L.</dd>
+<dt>P and Q marks</dt><dd>The points you measure on a template: P0–P3 along its bottom cut, Q0–Q3 along its top cut. When two arms join, each Q of one lands on the P with the same number on the next.</dd>
+<dt>Tab</dt><dd>A flap at the top end of an arm. It folds and tucks inside the next arm (most joints), or folds over its outside (a few — see step 3).</dd>
+<dt>The three-piece arm</dt><dd>Arm A2 is made as three short tubes instead of one, because a whole tube cannot get into its place at the end of the build. See step 1.</dd>
+</dl>
+</div>
+
+<h2>Why it is built this way</h2>
+<h3>1 · The rings are shaped so every corner closes</h3>
+<div class="grid2" style="align-items:center">
+<figure><svg viewBox="0 0 380 190" width="380" height="190" role="img" aria-label="A picture-frame corner: both pieces cut at 45 degrees">
+  <path d="M20,180 L20,20 L70,70 L70,180 Z" fill="var(--ringA)" stroke="var(--ink)" stroke-width="1.2"/>
+  <path d="M20,20 L200,20 L200,70 L70,70 Z" fill="var(--tab)" stroke="var(--ink)" stroke-width="1.2"/>
+  <path d="M20,20 L70,70" stroke="var(--accent)" stroke-width="3.5"/>
+  <path d="M20,44 A24,24 0 0 0 37,37" fill="none" stroke="var(--ink)"/><text x="24" y="62" font-size="11" fill="var(--ink)">45°</text>
+  <path d="M44,20 A24,24 0 0 1 37,37" fill="none" stroke="var(--ink)"/><text x="48" y="36" font-size="11" fill="var(--ink)">45°</text>
+  <path d="M58,58 L214,104" stroke="var(--accent)" stroke-dasharray="3 3"/>
+  <text x="218" y="100" font-size="13" font-weight="700" fill="var(--accent)">the corner cut</text>
+  <text x="218" y="118" font-size="12" fill="var(--muted)">both pieces cut at 45°,</text>
+  <text x="218" y="134" font-size="12" fill="var(--muted)">half of the 90° corner, so</text>
+  <text x="218" y="150" font-size="12" fill="var(--muted)">the two cut ends are the</text>
+  <text x="218" y="166" font-size="12" fill="var(--muted)">same length and meet flush</text>
+</svg></figure>
+<div>
+<p>A corner closes flush only if its slant halves the angle between the two arms. That is why a picture frame's corners are cut at 45°: half of 90°. Here every corner cut halves its corner: 55.4° or 84.9°.</p>
+</div>
+</div>
+<p>In a flat frame that is the whole story. These rings are not flat, and a tube going round a bent, three-dimensional ring gets turned slightly at every corner. On the ring the last model was built on, the tube came back round turned by <b class="num">49.5°</b> every two corners, so its corners could never all fit — that was the fault in the last attempt. On the roomiest ring found earlier it is 18.5°, which does not close either.</p>
+<p>The rings here are shaped so that each one is its own mirror image at every corner. The see-through squares below are those mirrors, and each one is exactly a corner cut. That guarantees the tube comes back round exactly, so every corner closes, whatever the shape of the tube. Measured on the model: each ring matches its mirror image in all six corner cuts to 6e-14 mm. It also makes all six arms of a ring the same length, <b class="num">150.5 mm</b> corner to corner.</p>
+<div class="grid2">
+<figure><div class="view mid" id="v-mirror"><span class="hint">drag to turn</span></div><figcaption>Ring A on its own. The six see-through squares are its corner cuts. Each one is also a mirror for the whole ring.</figcaption></figure>
+<div>
+<p>The price: compared with the roomiest ring found earlier, the strands sit a little closer together (0.09 vs 0.12 of the ring's radius). The link itself is unchanged: the shape was moved in steps too small for any strand to pass through another, and the result was re-identified from scratch (checks at the bottom).</p>
+</div></div>
+
+<h3>2 · The tube is a flat triangle</h3>
+<p>For each shape of tube, the largest one that fits between the strands without two arms touching (at this model's size):</p>
+<div class="tablewrap"><table><tr><th>tube shape</th><th class="num">faces (mm)</th></tr><tr><td>equilateral triangle</td><td class="num">13.9 · 13.9 · 13.9</td></tr><tr><td>square</td><td class="num">9.4 · 9.4 · 9.4 · 9.4</td></tr><tr><td>rectangle 2:1</td><td class="num">11.3 · 5.6 · 11.3 · 5.6</td></tr><tr><td>rectangle 3:1</td><td class="num">13.0 · 4.3 · 13.0 · 4.3</td></tr></table></div>
+<p>A triangle wins clearly. Fitting the triangle and the ring shape together, with 1.82 mm kept between rings, gives a flat triangular tube: one face <b class="num">26.3 mm</b> wide and two of <b class="num">15.3 mm</b>, with angles of 31.0°, 30.9°, 118.1° — about 8 mm tall, like a shallow roof.</p>
+
+<h3>3 · Two templates</h3>
+<p>Cutting each ring at its six corners gives its six arms, and all 24 arms come out as one shape (R) or its mirror image (L). Each arm carries tabs at its top end that tuck into the next arm.</p>
+
+<h2>Step 1 · Draw and cut the blanks</h2>
+<p>Paper: ordinary 80–120 g/m² printer paper works; thin card holds its shape better. One blank is 64.1 × 195.9 mm, so 3 fit on an A4 sheet. You need <b>12 × R</b> and <b>12 × L</b> (one of the L arms, A2, gets cut into three — below). Draw on the side that will end up <b>inside</b> the tube; the templates are drawn as seen from that side.</p>
+<ol class="steps">
+<li>Draw the blank rectangle. Rule the vertical lines at the <em>across</em> distances in the table (they are also on the scale under each drawing).</li>
+<li>On each vertical line, mark its P point and its Q point, measured up from the bottom edge.</li>
+<li>Join P0–P1–P2–P3 with straight lines: that is the bottom cut. Join Q0–Q1–Q2–Q3: the top cut.</li>
+<li>Add the tabs above the top cut and a glue flap on the right, roughly as drawn. Tabs: about 12 mm deep and at least 1.5 mm in from the fold lines; where two tabs crowd into the same notch, trim them apart down the middle of the notch.</li>
+<li>Cut out along the solid lines.</li>
+</ol>
+<div class="legend"><span class="cut">cut</span><span class="crease">fold</span><i class="sw" style="background:var(--tab)"></i>tab <i class="sw" style="background:var(--flap)"></i>glue flap</div>
+<div class="tpl"><div class="svgwrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240.2 649.6" width="240" height="650" font-family="var(--mono)" role="img" aria-label="Template R — 12 arms"><rect x="14" y="16" width="192.21" height="587.58" fill="none" stroke="var(--muted)" stroke-width="0.66" stroke-dasharray="2.2 2.2"/><path d="M18.32,70.03L55.58,80.17L58.58,75.07L51.89,43.18L36.56,38.98Z" fill="var(--tab)" stroke="var(--ink)" stroke-width="1.1"/><path d="M64.22,77.86L101.54,47.77L66.35,40.15L53.45,50.53L58.94,76.72Z" fill="var(--tab)" stroke="var(--ink)" stroke-width="1.1"/><path d="M110.18,45.64L180.29,67.51L198.41,41.29L200.21,37.72L130.64,16Z" fill="var(--tab)" stroke="var(--ink)" stroke-width="1.1"/><path d="M184.61,603.58L206.21,558.61L206.21,84.46L184.61,68.86Z" fill="var(--flap)" stroke="var(--ink)" stroke-width="1.1"/><path d="M14,603.58L59.9,528.67L59.9,81.34L14,68.86Z" fill="var(--panel)" stroke="none"/><path d="M59.9,528.67L105.86,453.58L105.86,44.29L59.9,81.34Z" fill="var(--panel)" stroke="none"/><path d="M105.86,453.58L184.61,603.58L184.61,68.86L105.86,44.29Z" fill="var(--panel)" stroke="none"/><path d="M14,603.58L59.9,528.67L105.86,453.58L184.61,603.58M14,68.86L59.9,81.34L105.86,44.29L184.61,68.86M14,603.58L14,68.86" fill="none" stroke="var(--ink)" stroke-width="1.7600000000000002" stroke-linejoin="round"/><path d="M59.9,528.67L59.9,81.34" stroke="var(--crease)" stroke-width="1.32" stroke-dasharray="5.5 3.8500000000000005"/><path d="M105.86,453.58L105.86,44.29" stroke="var(--crease)" stroke-width="1.32" stroke-dasharray="5.5 3.8500000000000005"/><path d="M184.61,603.58L184.61,68.86" stroke="var(--crease)" stroke-width="1.32" stroke-dasharray="5.5 3.8500000000000005"/><text x="36.95" y="305.005" font-size="11.700000000000001" fill="var(--muted)" text-anchor="middle" transform="rotate(-90 36.95 305.005)">face 1 · 15.3 mm</text><text x="82.88" y="267.46" font-size="11.700000000000001" fill="var(--muted)" text-anchor="middle" transform="rotate(-90 82.88 267.46)">face 2 · 15.3 mm</text><text x="145.23" y="261.21999999999997" font-size="11.700000000000001" fill="var(--muted)" text-anchor="middle" transform="rotate(-90 145.23 261.21999999999997)">face 3 · 26.3 mm</text><circle cx="14" cy="603.58" r="2.8600000000000003" fill="var(--ink)"/><text x="17.9" y="560.02" font-size="13" font-weight="700" fill="var(--ink)">P0</text><circle cx="14" cy="68.86" r="2.8600000000000003" fill="var(--ink)"/><text x="17.9" y="91.18" font-size="13" font-weight="700" fill="var(--ink)">Q0</text><circle cx="59.9" cy="528.67" r="2.8600000000000003" fill="var(--ink)"/><text x="63.8" y="485.06" font-size="13" font-weight="700" fill="var(--ink)">P1</text><circle cx="59.9" cy="81.34" r="2.8600000000000003" fill="var(--ink)"/><text x="63.8" y="93.8" font-size="13" font-weight="700" fill="var(--ink)">Q1</text><circle cx="105.86" cy="453.58" r="2.8600000000000003" fill="var(--ink)"/><text x="109.76" y="457.76" font-size="13" font-weight="700" fill="var(--ink)">P2</text><circle cx="105.86" cy="44.29" r="2.8600000000000003" fill="var(--ink)"/><text x="109.76" y="67.6" font-size="13" font-weight="700" fill="var(--ink)">Q2</text><circle cx="184.61" cy="603.58" r="2.8600000000000003" fill="var(--ink)"/><text x="209.21" y="608.13" font-size="13" font-weight="700" fill="var(--ink)">P3</text><circle cx="184.61" cy="68.86" r="2.8600000000000003" fill="var(--ink)"/><text x="209.21" y="73.41" font-size="13" font-weight="700" fill="var(--ink)">Q3</text><path d="M14,613.58L14,621.58" stroke="var(--muted)" stroke-width="1.1"/><text x="14" y="634.58" font-size="11.049999999999999" fill="var(--muted)" text-anchor="middle">0.0</text><path d="M59.9,613.58L59.9,621.58" stroke="var(--muted)" stroke-width="1.1"/><text x="59.9" y="634.58" font-size="11.049999999999999" fill="var(--muted)" text-anchor="middle">15.3</text><path d="M105.86,613.58L105.86,621.58" stroke="var(--muted)" stroke-width="1.1"/><text x="105.86" y="634.58" font-size="11.049999999999999" fill="var(--muted)" text-anchor="middle">30.6</text><path d="M184.61,613.58L184.61,621.58" stroke="var(--muted)" stroke-width="1.1"/><text x="184.61" y="634.58" font-size="11.049999999999999" fill="var(--muted)" text-anchor="middle">56.9</text><path d="M14,617.58L184.61,617.58" stroke="var(--muted)" stroke-width="1.1"/><text x="14" y="645.5799999999999" font-size="11.049999999999999" fill="var(--muted)">Template R — 12 arms</text></svg></div><div><h3 style="margin-top:0">Template R <span class="small">— arms 1, 3, 5 of every ring (12)</span></h3><div class="tablewrap"><table class="marks"><thead><tr><th>Line</th><th class="num">Across</th><th class="num">Bottom mark</th><th class="num">Top mark</th></tr></thead><tbody><tr><td>0 — left edge</td><td class="num">0.0</td><td class="num">P0 &nbsp;0.0</td><td class="num">Q0 &nbsp;178.2</td></tr><tr><td>1 — fold</td><td class="num">15.3</td><td class="num">P1 &nbsp;25.0</td><td class="num">Q1 &nbsp;174.1</td></tr><tr><td>2 — fold</td><td class="num">30.6</td><td class="num">P2 &nbsp;50.0</td><td class="num">Q2 &nbsp;186.4</td></tr><tr><td>3 — fold, flap side</td><td class="num">56.9</td><td class="num">P3 &nbsp;0.0</td><td class="num">Q3 &nbsp;178.2</td></tr></tbody></table></div>
+<p class="small">mm. <em>Across</em> is from the left edge; both marks are measured up from the bottom edge of the blank. Blank 64.1 × 195.9 mm, including the flap and the tabs. Line 3 gets glued onto line 0, so P3 and Q3 end up on P0 and Q0.</p></div></div>
+<div class="tpl"><div class="svgwrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240.2 621.3" width="240" height="621" font-family="var(--mono)" role="img" aria-label="Template L — 12 arms"><rect x="14" y="16" width="192.21" height="559.29" fill="none" stroke="var(--muted)" stroke-width="0.66" stroke-dasharray="2.2 2.2"/><path d="M18.32,23.05L55.58,83.89L64.22,88.3L75.92,81.13L50.39,39.43Z" fill="var(--tab)" stroke="var(--ink)" stroke-width="1.1"/><path d="M64.22,97.99L101.54,158.95L105.68,161.08L104.6,127.96L96.29,114.37Z" fill="var(--tab)" stroke="var(--ink)" stroke-width="1.1"/><path d="M110.18,157.78L180.29,24.22L150.68,44.68L104.75,132.13L105.68,160.87Z" fill="var(--tab)" stroke="var(--ink)" stroke-width="1.1"/><path d="M184.61,550.75L206.21,535.15L206.21,61L184.61,16Z" fill="var(--flap)" stroke="var(--ink)" stroke-width="1.1"/><path d="M14,550.75L59.9,538.24L59.9,90.94L14,16Z" fill="var(--panel)" stroke="none"/><path d="M59.9,538.24L105.86,575.29L105.86,166L59.9,90.94Z" fill="var(--panel)" stroke="none"/><path d="M105.86,575.29L184.61,550.75L184.61,16L105.86,166Z" fill="var(--panel)" stroke="none"/><path d="M14,550.75L59.9,538.24L105.86,575.29L184.61,550.75M14,16L59.9,90.94L105.86,166L184.61,16M14,550.75L14,16" fill="none" stroke="var(--ink)" stroke-width="1.7600000000000002" stroke-linejoin="round"/><path d="M59.9,538.24L59.9,90.94" stroke="var(--crease)" stroke-width="1.32" stroke-dasharray="5.5 3.8500000000000005"/><path d="M105.86,575.29L105.86,166" stroke="var(--crease)" stroke-width="1.32" stroke-dasharray="5.5 3.8500000000000005"/><path d="M184.61,550.75L184.61,16" stroke="var(--crease)" stroke-width="1.32" stroke-dasharray="5.5 3.8500000000000005"/><text x="36.95" y="314.59000000000003" font-size="11.700000000000001" fill="var(--muted)" text-anchor="middle" transform="rotate(-90 36.95 314.59000000000003)">face 1 · 15.3 mm</text><text x="82.88" y="352.12" font-size="11.700000000000001" fill="var(--muted)" text-anchor="middle" transform="rotate(-90 82.88 352.12)">face 2 · 15.3 mm</text><text x="145.23" y="358.375" font-size="11.700000000000001" fill="var(--muted)" text-anchor="middle" transform="rotate(-90 145.23 358.375)">face 3 · 26.3 mm</text><circle cx="14" cy="550.75" r="2.8600000000000003" fill="var(--ink)"/><text x="17.9" y="540.77" font-size="13" font-weight="700" fill="var(--ink)">P0</text><circle cx="14" cy="16" r="2.8600000000000003" fill="var(--ink)"/><text x="17.9" y="71.93" font-size="13" font-weight="700" fill="var(--ink)">Q0</text><circle cx="59.9" cy="538.24" r="2.8600000000000003" fill="var(--ink)"/><text x="63.8" y="538.13" font-size="13" font-weight="700" fill="var(--ink)">P1</text><circle cx="59.9" cy="90.94" r="2.8600000000000003" fill="var(--ink)"/><text x="63.8" y="146.88" font-size="13" font-weight="700" fill="var(--ink)">Q1</text><circle cx="105.86" cy="575.29" r="2.8600000000000003" fill="var(--ink)"/><text x="109.76" y="564.34" font-size="13" font-weight="700" fill="var(--ink)">P2</text><circle cx="105.86" cy="166" r="2.8600000000000003" fill="var(--ink)"/><text x="109.76" y="174.17" font-size="13" font-weight="700" fill="var(--ink)">Q2</text><circle cx="184.61" cy="550.75" r="2.8600000000000003" fill="var(--ink)"/><text x="209.21" y="555.3" font-size="13" font-weight="700" fill="var(--ink)">P3</text><circle cx="184.61" cy="16" r="2.8600000000000003" fill="var(--ink)"/><text x="209.21" y="20.55" font-size="13" font-weight="700" fill="var(--ink)">Q3</text><path d="M14,585.29L14,593.29" stroke="var(--muted)" stroke-width="1.1"/><text x="14" y="606.29" font-size="11.049999999999999" fill="var(--muted)" text-anchor="middle">0.0</text><path d="M59.9,585.29L59.9,593.29" stroke="var(--muted)" stroke-width="1.1"/><text x="59.9" y="606.29" font-size="11.049999999999999" fill="var(--muted)" text-anchor="middle">15.3</text><path d="M105.86,585.29L105.86,593.29" stroke="var(--muted)" stroke-width="1.1"/><text x="105.86" y="606.29" font-size="11.049999999999999" fill="var(--muted)" text-anchor="middle">30.6</text><path d="M184.61,585.29L184.61,593.29" stroke="var(--muted)" stroke-width="1.1"/><text x="184.61" y="606.29" font-size="11.049999999999999" fill="var(--muted)" text-anchor="middle">56.9</text><path d="M14,589.29L184.61,589.29" stroke="var(--muted)" stroke-width="1.1"/><text x="14" y="617.29" font-size="11.049999999999999" fill="var(--muted)">Template L — 12 arms</text></svg></div><div><h3 style="margin-top:0">Template L <span class="small">— arms 2, 4, 6 of every ring (12)</span></h3><div class="tablewrap"><table class="marks"><thead><tr><th>Line</th><th class="num">Across</th><th class="num">Bottom mark</th><th class="num">Top mark</th></tr></thead><tbody><tr><td>0 — left edge</td><td class="num">0.0</td><td class="num">P0 &nbsp;8.2</td><td class="num">Q0 &nbsp;186.4</td></tr><tr><td>1 — fold</td><td class="num">15.3</td><td class="num">P1 &nbsp;12.4</td><td class="num">Q1 &nbsp;161.5</td></tr><tr><td>2 — fold</td><td class="num">30.6</td><td class="num">P2 &nbsp;0.0</td><td class="num">Q2 &nbsp;136.4</td></tr><tr><td>3 — fold, flap side</td><td class="num">56.9</td><td class="num">P3 &nbsp;8.2</td><td class="num">Q3 &nbsp;186.4</td></tr></tbody></table></div>
+<p class="small">mm. <em>Across</em> is from the left edge; both marks are measured up from the bottom edge of the blank. Blank 64.1 × 186.4 mm, including the flap and the tabs. Line 3 gets glued onto line 0, so P3 and Q3 end up on P0 and Q0.</p></div></div>
+<p class="small">Printable 1:1 versions of both, with the same labels, are in <code>four-borromean/origami/templates/</code>. Score the fold lines with a ruler and an empty ballpoint so they fold straight.</p>
+
+<h3>The three-piece arm (A2)</h3>
+<div class="grid2" style="align-items:start">
+<figure><div class="svgwrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252.1 412.9" width="252" height="413" font-family="var(--mono)" role="img" aria-label="A2 (template L)"><rect x="14" y="16" width="128.14" height="372.86" fill="none" stroke="var(--muted)" stroke-width="0.66" stroke-dasharray="2.2 2.2"/><path d="M16.88,20.7L41.72,61.26L47.48,64.2L55.28,59.42L38.26,31.62Z" fill="var(--tab)" stroke="var(--ink)" stroke-width="1.1"/><path d="M47.48,70.66L72.36,111.3L75.12,112.72L74.4,90.64L68.86,81.58Z" fill="var(--tab)" stroke="var(--ink)" stroke-width="1.1"/><path d="M78.12,110.52L124.86,21.48L105.12,35.12L74.5,93.42L75.12,112.58Z" fill="var(--tab)" stroke="var(--ink)" stroke-width="1.1"/><path d="M127.74,372.5L142.14,362.1L142.14,46L127.74,16Z" fill="var(--flap)" stroke="var(--ink)" stroke-width="1.1"/><path d="M14,372.5L44.6,364.16L44.6,65.96L14,16Z" fill="var(--panel)" stroke="none"/><path d="M44.6,364.16L75.24,388.86L75.24,116L44.6,65.96Z" fill="var(--panel)" stroke="none"/><path d="M75.24,388.86L127.74,372.5L127.74,16L75.24,116Z" fill="var(--panel)" stroke="none"/><path d="M14,372.5L44.6,364.16L75.24,388.86L127.74,372.5M14,16L44.6,65.96L75.24,116L127.74,16M14,372.5L14,16" fill="none" stroke="var(--ink)" stroke-width="1.7600000000000002" stroke-linejoin="round"/><path d="M44.6,364.16L44.6,65.96" stroke="var(--crease)" stroke-width="1.32" stroke-dasharray="5.5 3.8500000000000005"/><path d="M75.24,388.86L75.24,116" stroke="var(--crease)" stroke-width="1.32" stroke-dasharray="5.5 3.8500000000000005"/><path d="M127.74,372.5L127.74,16" stroke="var(--crease)" stroke-width="1.32" stroke-dasharray="5.5 3.8500000000000005"/><path d="M8,306.48L148.14,306.48" stroke="var(--bad)" stroke-width="1.9800000000000002"/><text x="150.14" y="311.03000000000003" font-size="13" fill="var(--bad)" font-weight="600">cut 41.2</text><path d="M8,242.88L148.14,242.88" stroke="var(--bad)" stroke-width="1.9800000000000002"/><text x="150.14" y="247.43" font-size="13" fill="var(--bad)" font-weight="600">cut 73.0</text><text x="150.14" y="352.22" font-size="13.65" fill="var(--ink)" font-weight="700">bottom piece</text><text x="150.14" y="279.23" font-size="13.65" fill="var(--ink)" font-weight="700">middle piece</text><text x="150.14" y="133.99" font-size="13.65" fill="var(--ink)" font-weight="700">top piece</text><text x="14" y="408.86" font-size="11.049999999999999" fill="var(--muted)">A2 (template L)</text></svg></div></figure>
+<div>
+<p>Every arm goes into the model somewhere in the middle of the weave, and one of them has to go in last. By then the other arms box in its place completely: the computer tried 4000 straight-line directions for a whole arm and every one runs into another arm (even with tubes less than half this thick). Short pieces can be lowered in, though.</p>
+<p>So arm A2 is drawn like any other L arm, then <b>cut straight across</b> — parallel to the bottom edge of the blank — at <b class="num">41.2 mm</b> and <b class="num">73.0 mm</b> above the bottom edge. Fold each of the three pieces into its own short tube.</p>
+<p>The pieces go in at different steps of the weave (step 4 says when). Where two pieces meet at a straight cut, glue a small paper patch across the seam on the outside, on each face you can reach. Mark them before cutting so you keep the right way up: the bottom piece has the slanted bottom cut, the top piece has the tabs.</p>
+</div></div>
+
+<h2>Step 2 · Fold each arm</h2>
+<div class="view mid" id="v-fold"><span class="badge"></span><span class="hint">drag to turn</span><div class="chips"></div></div>
+<div class="controls"><button data-fold="R" class="on">template R</button><button data-fold="L">template L</button><button id="fold-play">play</button><label>fold <input type="range" id="fold-s" min="0" max="1" step="0.001" value="0"></label></div>
+<ol class="steps">
+<li>Fold both fold lines toward you, so the drawn side goes inside and the three faces make a triangular tube. Inside the tube the angles between faces are 31.0°, 30.9°, 118.1°.</li>
+<li>Glue the flap inside the first face, so line 3 lies on line 0 (P3 on P0, Q3 on Q0). Check: the faces measure 15.3, 15.3, 26.3 mm across.</li>
+<li>Crease each tab along the top cut, so it can fold into the next arm.</li>
+</ol>
+
+<h2>Step 3 · How two arms join</h2>
+<div class="view mid" id="v-joint"><span class="hint">drag to turn</span><div class="chips"></div></div>
+<div class="controls"><button id="joint-play">play</button><label>slide <input type="range" id="joint-s" min="0" max="1" step="0.001" value="0"></label></div>
+<p><b>Which point meets which.</b> At every joint, the top marks of one arm land on the bottom marks of the next with the same number: <b>Q0 on P0, Q1 on P1, Q2 on P2</b>. That is the same at all 24 joints, for R into L and L into R alike (checked to 4e-14 mm). The animation shows A1's Q marks meeting A2's P marks.</p>
+<p><b>Inside joint (most joints).</b> Fold the arm's tabs in, put glue on them, and slide the next arm onto them <em>along its own length</em> — the only direction that lies along all three of its faces. The two cut ends close on each other exactly and the tabs end up flat against its inside, out of sight.</p>
+<p><b>Outside joint (7 of the 24 corners).</b> The last arm to go into each ring meets arms that are already fixed at both of its ends, so nothing can slide. Keep its tabs, and the tabs that would go into it, folded back while you lower it in; then fold them over the outside of the neighbouring arm and glue them flat.</p>
+
+<h2>Step 4 · Weave</h2>
+<p>The rings go in together, arm by arm: a ring cannot be built on its own and added afterwards, because rigid Borromean rings cannot be put together from closed rings. The order below was found by taking the finished model apart on the computer, one piece at a time, each piece leaving along a straight line that touches nothing, then reading the list backwards. Each ring still grows as one chain from its first arm.</p>
+<div class="grid2">
+<div><div class="view tall" id="v-weave"><span class="hint">drag to turn</span></div>
+<div class="controls"><button id="weave-prev">◀ prev</button><button id="weave-next">next ▶</button><button id="weave-all">show finished</button><label>step <input type="range" id="weave-s" min="1" max="26" step="1" value="1"></label></div></div>
+<div style="min-width:0"><div class="card" id="weave-info" style="min-height:120px"></div><div class="steplist" id="weave-list" style="margin-top:10px"></div></div>
+</div>
+<p class="callout">What is checked here is the geometry of every move: each piece travels along a straight line (and, for an inside joint, finishes by sliding onto its tabs), and the exact volume it sweeps is tested against every piece already in place. What is not modelled is holding things up: rings never touch each other, so a ring's chain stays where you put it only once the weave closes around it. Until then, a few small pieces of low-tack tape between rings make it much easier.</p>
+
+<h2>Checks</h2>
+<div class="tablewrap"><table>
+<tr><th>claim</th><th>result</th><th>measured</th></tr>
+<tr><td>It is the right link</td><td class="pass">PASS</td><td>tetrahedral symmetry exact, |T| = 12; all six pairwise linking numbers 0, 0, 0, 0, 0, 0; each of the four three-ring sublinks reads as the Borromean rings in knotlib (8/14/14/12 crossings after simplification)</td></tr>
+<tr><td>Every corner closes flush</td><td class="pass">PASS</td><td>each ring is its own mirror image in every corner cut, to 5.4e-16; the tube comes back round a ring turned by 1.1e-14°</td></tr>
+<tr><td>Arms that share a corner meet on one face and do not overlap</td><td class="pass">PASS</td><td>overlap 0.00 mm; the two cut ends' corners differ by 3.9e-14 mm — all 24 corners tested, nothing skipped</td></tr>
+<tr><td>Q marks land on P marks</td><td class="pass">PASS</td><td>at every joint, Q0, Q1, Q2 of one arm and P0, P1, P2 of the next are the same points, to 4.0e-14 mm</td></tr>
+<tr><td>Arms that do not share a corner never touch</td><td class="pass">PASS</td><td>all 276 pairs of arms tested as solids; the closest two are 1.82 mm apart (designed gap 1.82 mm)</td></tr>
+<tr><td>Every arm is a proper tube</td><td class="pass">PASS</td><td>the shortest fold line of any arm is 136.4 mm</td></tr>
+<tr><td>Template R and its mirror image L make all 24 arms</td><td class="pass">PASS</td><td>R arms agree with each other to 5.3e-14 mm, L arms to 5.3e-14 mm; L is R mirrored across the corner cut they share, to 4.5e-14 mm</td></tr>
+<tr><td>The templates fold into exactly those arms</td><td class="pass">PASS</td><td>every corner of a folded template lands on the arm to 6.7e-15 mm; the folding animation on this page is checked to 4.9e-14 mm</td></tr>
+<tr><td>Each template is one piece of paper</td><td class="pass">PASS</td><td>no two parts of a template (faces, tabs, flap) overlap on the sheet</td></tr>
+<tr><td>Tabs lie flat inside the next arm</td><td class="pass">PASS</td><td>tabs sit on the next arm's faces to 2.2e-14 mm, at least 1.4 mm from its folds, and 4.1 mm from any other arm</td></tr>
+<tr><td>It can be put together</td><td class="pass">PASS</td><td>26 straight-line moves, each checked as the exact volume it sweeps against everything already in place; 24 of them never come closer than the 1.82 mm design gap, the tightest clears by 0.68 mm</td></tr>
+</table></div>
+
+<h2>Files</h2>
+<p class="small">In <code>four-borromean/origami/</code>: <code>search.mjs</code> the ring and tube search · <code>design.json</code> the result · <code>geometry.mjs</code> rings, corner cuts, solids · <code>net.mjs</code> templates · <code>fold.mjs</code> the folding · <code>checks.mjs</code> the table above · <code>plan.mjs</code>, <code>assemble.mjs</code> the build order · <code>caged.mjs</code> why A2 is in three pieces · <code>export.mjs</code>, <code>page/build.mjs</code> this page · <code>templates/</code> printable templates.</p>
+</main>
+<script type="application/json" id="model">{"mmPerUnit":120,"margin":1.82,"rings":[[[109.08,-18.53,-46.45],[-25.25,-6.01,-113.19],[-46.45,109.08,-18.53],[-113.19,-25.25,-6.01],[-18.53,-46.45,109.08],[-6.01,-113.19,-25.25]],[[109.08,18.53,46.45],[-25.25,6.01,113.19],[-46.45,-109.08,18.53],[-113.19,25.25,6.01],[-18.53,46.45,-109.08],[-6.01,113.19,25.25]],[[-109.08,-18.53,46.45],[25.25,-6.01,113.19],[46.45,109.08,18.53],[113.19,-25.25,6.01],[18.53,-46.45,-109.08],[6.01,-113.19,25.25]],[[-109.08,18.53,-46.45],[25.25,6.01,-113.19],[46.45,-109.08,-18.53],[113.19,25.25,-6.01],[18.53,46.45,109.08],[6.01,113.19,-25.25]]],"section":[[1.52,14.54],[-12.92,-7.39],[0.88,-0.74]],"elbowsDeg":[55.41476669260975,84.86550832598844],"edgeMm":150.52,"modelAcrossMm":290.29,"nets":{"R":{"faces":[[[0,-24.72],[15.3,0.25],[15.3,149.36],[0,153.52]],[[15.3,0.25],[30.62,25.28],[30.62,161.71],[15.3,149.36]],[[30.62,25.28],[56.87,-24.72],[56.87,153.52],[30.62,161.71]]],"widths":[15.3,15.32,26.26],"flap":[[56.87,-24.72],[64.07,-9.73],[64.07,148.32],[56.87,153.52]],"tabs":[{"m":0,"poly":[[1.44,153.13],[13.86,149.75],[14.86,151.45],[12.63,162.08],[7.52,163.48]],"cut":[[0,153.52],[15.3,149.36]]},{"m":1,"poly":[[16.74,150.52],[29.18,160.55],[17.45,163.09],[13.15,159.63],[14.98,150.9]],"cut":[[15.3,149.36],[30.62,161.71]]},{"m":2,"poly":[[32.06,161.26],[55.43,153.97],[61.47,162.71],[62.07,163.9],[38.88,171.14]],"cut":[[30.62,161.71],[56.87,153.52]]}],"creases":[{"x":15.3,"from":0.25,"to":149.36},{"x":30.62,"from":25.28,"to":161.71}],"X":[0,15.3,30.62,56.87],"lamS":[-24.72,0.25,25.28,-24.72],"lamE":[153.52,149.36,161.71,153.52],"chain":[{"id":"face1","parent":null,"hinge":[[0,0],[0,120]],"axis":[0,1,0],"angle":0,"poly":[[15.3,0.25],[30.62,25.28],[30.62,161.71],[15.3,149.36]]},{"id":"face0","parent":"face1","hinge":[[15.3,0.25],[15.3,149.36]],"axis":[0,1,0],"angle":1.0803247652181778,"poly":[[0,-24.72],[15.3,0.25],[15.3,149.36],[0,153.52]]},{"id":"face2","parent":"face1","hinge":[[30.62,25.28],[30.62,161.71]],"axis":[0,1,0],"angle":-2.601823404140382,"poly":[[30.62,25.28],[56.87,-24.72],[56.87,153.52],[30.62,161.71]]},{"id":"flap","parent":"face2","hinge":[[56.87,-24.72],[56.87,153.52]],"axis":[0,1,0],"angle":-2.6010371378210255,"poly":[[56.87,-24.72],[64.07,-9.73],[64.07,148.32],[56.87,153.52]]},{"id":"tab0","parent":"face0","hinge":[[0,153.52],[15.3,149.36]],"axis":[0.9648871242719183,-0.26266487662850496,0],"angle":-1.5928184028029544,"poly":[[1.44,153.13],[13.86,149.75],[14.86,151.45],[12.63,162.08],[7.52,163.48]]},{"id":"tab1","parent":"face1","hinge":[[15.3,149.36],[30.62,161.71]],"axis":[0.7784552666387549,0.6277000859028021,0],"angle":-1.0443041403379825,"poly":[[16.74,150.52],[29.18,160.55],[17.45,163.09],[13.15,159.63],[14.98,150.9]]},{"id":"tab2","parent":"face2","hinge":[[30.62,161.71],[56.87,153.52]],"axis":[0.9546685864014721,-0.29767077474655607,0],"angle":1.5717684668195215,"poly":[[32.06,161.26],[55.43,153.97],[61.47,162.71],[62.07,163.9],[38.88,171.14]]}],"foldCheckMm":4.920492914015914e-14},"L":{"faces":[[[0,-3.01],[15.3,1.16],[15.3,150.26],[0,175.24]],[[15.3,1.16],[30.62,-11.19],[30.62,125.24],[15.3,150.26]],[[30.62,-11.19],[56.87,-3.01],[56.87,175.24],[30.62,125.24]]],"widths":[15.3,15.32,26.26],"flap":[[56.87,-3.01],[64.07,2.19],[64.07,160.24],[56.87,175.24]],"tabs":[{"m":0,"poly":[[1.44,172.89],[13.86,152.61],[16.74,151.14],[20.64,153.53],[12.13,167.43]],"cut":[[0,175.24],[15.3,150.26]]},{"m":1,"poly":[[16.74,147.91],[29.18,127.59],[30.56,126.88],[30.2,137.92],[27.43,142.45]],"cut":[[15.3,150.26],[30.62,125.24]]},{"m":2,"poly":[[32.06,127.98],[55.43,172.5],[45.56,165.68],[30.25,136.53],[30.56,126.95]],"cut":[[30.62,125.24],[56.87,175.24]]}],"creases":[{"x":15.3,"from":1.16,"to":150.26},{"x":30.62,"from":-11.19,"to":125.24}],"X":[0,15.3,30.62,56.87],"lamS":[-3.01,1.16,-11.19,-3.01],"lamE":[175.24,150.26,125.24,175.24],"chain":[{"id":"face1","parent":null,"hinge":[[0,0],[0,120]],"axis":[0,1,0],"angle":0,"poly":[[15.3,1.16],[30.62,-11.19],[30.62,125.24],[15.3,150.26]]},{"id":"face0","parent":"face1","hinge":[[15.3,1.16],[15.3,150.26]],"axis":[0,1,0],"angle":1.0803247652181778,"poly":[[0,-3.01],[15.3,1.16],[15.3,150.26],[0,175.24]]},{"id":"face2","parent":"face1","hinge":[[30.62,-11.19],[30.62,125.24]],"axis":[0,1,0],"angle":-2.601823404140382,"poly":[[30.62,-11.19],[56.87,-3.01],[56.87,175.24],[30.62,125.24]]},{"id":"flap","parent":"face2","hinge":[[56.87,-3.01],[56.87,175.24]],"axis":[0,1,0],"angle":-2.601037137821026,"poly":[[56.87,-3.01],[64.07,2.19],[64.07,160.24],[56.87,175.24]]},{"id":"tab0","parent":"face0","hinge":[[0,175.24],[15.3,150.26]],"axis":[0.5223240736177411,-0.852747068080195,0],"angle":0.9461654711836837,"poly":[[1.44,172.89],[13.86,152.61],[16.74,151.14],[20.64,153.53],[12.13,167.43]]},{"id":"tab1","parent":"face1","hinge":[[15.3,150.26],[30.62,125.24]],"axis":[0.5221276572565053,-0.852867345797594,0],"angle":-0.9446945131500106,"poly":[[16.74,147.91],[29.18,127.59],[30.56,126.88],[30.2,137.92],[27.43,142.45]]},{"id":"tab2","parent":"face2","hinge":[[30.62,125.24],[56.87,175.24]],"axis":[0.4649561372300346,0.8853337169972266,0],"angle":-0.00006742246266139011,"poly":[[32.06,127.98],[55.43,172.5],[45.56,165.68],[30.25,136.53],[30.56,126.95]]}],"foldCheckMm":5.3937303759027317e-14}},"arms":[{"id":0,"ring":0,"i":0,"type":"R","marks":{"P":[[137.4,-13.72,-46.79],[108.44,-17.97,-45.63],[84.55,-31.13,-56.44],[137.4,-13.72,-46.79]],"Q":[[-21.68,1.11,-125.82],[-24.63,-5.57,-111.74],[-37.22,-19.78,-116.93],[-21.68,1.11,-125.82]]},"verts":[[137.4,-13.72,-46.79],[84.55,-31.13,-56.44],[108.44,-17.97,-45.63],[-21.68,1.11,-125.82],[-37.22,-19.78,-116.93],[-24.63,-5.57,-111.74]],"tabs":[[[-21.96,0.48,-124.49],[-24.35,-4.94,-113.07],[-24.63,-3.43,-111.83],[-24.63,7.42,-112.24],[-23.65,9.65,-116.95]],[[-25.81,-6.9,-112.23],[-36.04,-18.44,-116.44],[-37.73,-9.27,-108.89],[-34.19,-5.28,-107.44],[-26.07,-5.52,-111.1]],[[-36.37,-18.63,-117.42],[-22.53,-0.04,-125.33],[-24.03,8.08,-118.65],[-24.33,8.99,-117.72],[-38.06,-9.46,-109.87]]],"tabsOutside":true,"frame":{"O":[110.23,-2.78,-45.81],"ex":[-0.10213362265676884,-0.9945899157103224,0.01896372037176125],"ey":[-0.8924704717924071,0.0831934162591048,-0.4433681455289468],"ez":[0.43939182980756797,-0.06220735534060987,-0.8961389762976968]},"axis":[-0.8924704717924071,0.0831934162591048,-0.4433681455289468]},{"id":1,"ring":0,"i":1,"type":"L","marks":{"P":[[-21.68,1.11,-125.82],[-24.63,-5.57,-111.74],[-37.22,-19.78,-116.93],[-21.68,1.11,-125.82]],"Q":[[-46.79,137.4,-13.72],[-45.63,108.44,-17.97],[-56.44,84.55,-31.13],[-46.79,137.4,-13.72]]},"verts":[[-21.68,1.11,-125.82],[-37.22,-19.78,-116.93],[-24.63,-5.57,-111.74],[-46.79,137.4,-13.72],[-56.44,84.55,-31.13],[-45.63,108.44,-17.97]],"tabs":[[[-46.68,134.67,-14.12],[-45.74,111.17,-17.57],[-47.18,108.28,-17.3],[-51.36,107.85,-15.49],[-52,123.96,-13.12]],[[-46.65,106.19,-19.21],[-55.42,86.79,-29.89],[-56.11,85.4,-29.76],[-53.93,91.16,-20.59],[-51.97,95.49,-18.21]],[[-55.91,87.44,-30.17],[-47.32,134.5,-14.68],[-52.64,123.79,-13.68],[-58.27,92.97,-23.83],[-56.71,85.82,-30.02]]],"tabsOutside":false,"frame":{"O":[-10.16,-1.7,-115.05],"ex":[-0.9353582334356901,-0.31095678230042084,0.16855519774078098],"ey":[-0.14087029256478756,0.7646283781035286,0.6288871155235082],"ez":[-0.32443880134283604,0.564490321387476,-0.7590060218753787]},"axis":[-0.14087029256478756,0.7646283781035286,0.6288871155235082]},{"id":2,"ring":0,"i":2,"type":"R","marks":{"P":[[-46.79,137.4,-13.72],[-45.63,108.44,-17.97],[-56.44,84.55,-31.13],[-46.79,137.4,-13.72]],"Q":[[-125.82,-21.68,1.11],[-111.74,-24.63,-5.57],[-116.93,-37.22,-19.78],[-125.82,-21.68,1.11]]},"verts":[[-46.79,137.4,-13.72],[-56.44,84.55,-31.13],[-45.63,108.44,-17.97],[-125.82,-21.68,1.11],[-116.93,-37.22,-19.78],[-111.74,-24.63,-5.57]],"tabs":[[[-124.49,-21.96,0.48],[-113.07,-24.35,-4.94],[-111.83,-24.63,-3.43],[-112.24,-24.63,7.42],[-116.95,-23.65,9.65]],[[-112.23,-25.81,-6.9],[-116.44,-36.04,-18.44],[-108.89,-37.73,-9.27],[-107.44,-34.19,-5.28],[-111.1,-26.07,-5.52]],[[-117.42,-36.37,-18.63],[-125.33,-22.53,-0.04],[-118.65,-24.03,8.08],[-117.72,-24.33,8.99],[-109.87,-38.06,-9.46]]],"tabsOutside":false,"frame":{"O":[-45.81,110.23,-2.78],"ex":[0.01896372037176125,-0.10213362265676884,-0.9945899157103224],"ey":[-0.4433681455289468,-0.8924704717924071,0.0831934162591048],"ez":[-0.8961389762976968,0.43939182980756797,-0.06220735534060987]},"axis":[-0.4433681455289468,-0.8924704717924071,0.0831934162591048]},{"id":3,"ring":0,"i":3,"type":"L","marks":{"P":[[-125.82,-21.68,1.11],[-111.74,-24.63,-5.57],[-116.93,-37.22,-19.78],[-125.82,-21.68,1.11]],"Q":[[-13.72,-46.79,137.4],[-17.97,-45.63,108.44],[-31.13,-56.44,84.55],[-13.72,-46.79,137.4]]},"verts":[[-125.82,-21.68,1.11],[-116.93,-37.22,-19.78],[-111.74,-24.63,-5.57],[-13.72,-46.79,137.4],[-31.13,-56.44,84.55],[-17.97,-45.63,108.44]],"tabs":[[[-14.12,-46.68,134.67],[-17.57,-45.74,111.17],[-17.3,-47.18,108.28],[-15.49,-51.36,107.85],[-13.12,-52,123.96]],[[-19.21,-46.65,106.19],[-29.89,-55.42,86.79],[-29.76,-56.11,85.4],[-20.59,-53.93,91.16],[-18.21,-51.97,95.49]],[[-30.17,-55.91,87.44],[-14.68,-47.32,134.5],[-13.68,-52.64,123.79],[-23.83,-58.27,92.97],[-30.02,-56.71,85.82]]],"tabsOutside":false,"frame":{"O":[-115.05,-10.16,-1.7],"ex":[0.16855519774078098,-0.9353582334356901,-0.31095678230042084],"ey":[0.6288871155235082,-0.14087029256478756,0.7646283781035286],"ez":[-0.7590060218753787,-0.32443880134283604,0.564490321387476]},"axis":[0.6288871155235082,-0.14087029256478756,0.7646283781035286]},{"id":4,"ring":0,"i":4,"type":"R","marks":{"P":[[-13.72,-46.79,137.4],[-17.97,-45.63,108.44],[-31.13,-56.44,84.55],[-13.72,-46.79,137.4]],"Q":[[1.11,-125.82,-21.68],[-5.57,-111.74,-24.63],[-19.78,-116.93,-37.22],[1.11,-125.82,-21.68]]},"verts":[[-13.72,-46.79,137.4],[-31.13,-56.44,84.55],[-17.97,-45.63,108.44],[1.11,-125.82,-21.68],[-19.78,-116.93,-37.22],[-5.57,-111.74,-24.63]],"tabs":[[[0.48,-124.49,-21.96],[-4.94,-113.07,-24.35],[-3.43,-111.83,-24.63],[7.42,-112.24,-24.63],[9.65,-116.95,-23.65]],[[-6.9,-112.23,-25.81],[-18.44,-116.44,-36.04],[-9.27,-108.89,-37.73],[-5.28,-107.44,-34.19],[-5.52,-111.1,-26.07]],[[-18.63,-117.42,-36.37],[-0.04,-125.33,-22.53],[8.08,-118.65,-24.03],[8.99,-117.72,-24.33],[-9.46,-109.87,-38.06]]],"tabsOutside":false,"frame":{"O":[-2.78,-45.81,110.23],"ex":[-0.9945899157103224,0.01896372037176125,-0.10213362265676884],"ey":[0.0831934162591048,-0.4433681455289468,-0.8924704717924071],"ez":[-0.06220735534060987,-0.8961389762976968,0.43939182980756797]},"axis":[0.0831934162591048,-0.4433681455289468,-0.8924704717924071]},{"id":5,"ring":0,"i":5,"type":"L","marks":{"P":[[1.11,-125.82,-21.68],[-5.57,-111.74,-24.63],[-19.78,-116.93,-37.22],[1.11,-125.82,-21.68]],"Q":[[137.4,-13.72,-46.79],[108.44,-17.97,-45.63],[84.55,-31.13,-56.44],[137.4,-13.72,-46.79]]},"verts":[[1.11,-125.82,-21.68],[-19.78,-116.93,-37.22],[-5.57,-111.74,-24.63],[137.4,-13.72,-46.79],[84.55,-31.13,-56.44],[108.44,-17.97,-45.63]],"tabs":[[[134.67,-14.12,-46.68],[111.17,-17.57,-45.74],[108.28,-17.3,-47.18],[107.85,-15.49,-51.36],[123.96,-13.12,-52]],[[106.19,-19.21,-46.65],[86.79,-29.89,-55.42],[85.4,-29.76,-56.11],[91.16,-20.59,-53.93],[95.49,-18.21,-51.97]],[[87.44,-30.17,-55.91],[134.5,-14.68,-47.32],[123.79,-13.68,-52.64],[92.97,-23.83,-58.27],[85.82,-30.02,-56.71]]],"tabsOutside":false,"frame":{"O":[-1.7,-115.05,-10.16],"ex":[-0.31095678230042084,0.16855519774078098,-0.9353582334356901],"ey":[0.7646283781035286,0.6288871155235082,-0.14087029256478756],"ez":[0.564490321387476,-0.7590060218753787,-0.32443880134283604]},"axis":[0.7646283781035286,0.6288871155235082,-0.14087029256478756]},{"id":6,"ring":1,"i":0,"type":"R","marks":{"P":[[137.4,13.72,46.79],[108.44,17.97,45.63],[84.55,31.13,56.44],[137.4,13.72,46.79]],"Q":[[-21.68,-1.11,125.82],[-24.63,5.57,111.74],[-37.22,19.78,116.93],[-21.68,-1.11,125.82]]},"verts":[[137.4,13.72,46.79],[84.55,31.13,56.44],[108.44,17.97,45.63],[-21.68,-1.11,125.82],[-37.22,19.78,116.93],[-24.63,5.57,111.74]],"tabs":[[[-21.96,-0.48,124.49],[-24.35,4.94,113.07],[-24.63,3.43,111.83],[-24.63,-7.42,112.24],[-23.65,-9.65,116.95]],[[-25.81,6.9,112.23],[-36.04,18.44,116.44],[-37.73,9.27,108.89],[-34.19,5.28,107.44],[-26.07,5.52,111.1]],[[-36.37,18.63,117.42],[-22.53,0.04,125.33],[-24.03,-8.08,118.65],[-24.33,-8.99,117.72],[-38.06,9.46,109.87]]],"tabsOutside":false,"frame":{"O":[110.23,2.78,45.81],"ex":[-0.10213362265676884,0.9945899157103224,-0.01896372037176125],"ey":[-0.8924704717924071,-0.0831934162591048,0.4433681455289468],"ez":[0.43939182980756797,0.06220735534060987,0.8961389762976968]},"axis":[-0.8924704717924071,-0.0831934162591048,0.4433681455289468]},{"id":7,"ring":1,"i":1,"type":"L","marks":{"P":[[-21.68,-1.11,125.82],[-24.63,5.57,111.74],[-37.22,19.78,116.93],[-21.68,-1.11,125.82]],"Q":[[-46.79,-137.4,13.72],[-45.63,-108.44,17.97],[-56.44,-84.55,31.13],[-46.79,-137.4,13.72]]},"verts":[[-21.68,-1.11,125.82],[-37.22,19.78,116.93],[-24.63,5.57,111.74],[-46.79,-137.4,13.72],[-56.44,-84.55,31.13],[-45.63,-108.44,17.97]],"tabs":[[[-46.68,-134.67,14.12],[-45.74,-111.17,17.57],[-47.18,-108.28,17.3],[-51.36,-107.85,15.49],[-52,-123.96,13.12]],[[-46.65,-106.19,19.21],[-55.42,-86.79,29.89],[-56.11,-85.4,29.76],[-53.93,-91.16,20.59],[-51.97,-95.49,18.21]],[[-55.91,-87.44,30.17],[-47.32,-134.5,14.68],[-52.64,-123.79,13.68],[-58.27,-92.97,23.83],[-56.71,-85.82,30.02]]],"tabsOutside":false,"frame":{"O":[-10.16,1.7,115.05],"ex":[-0.9353582334356901,0.31095678230042084,-0.16855519774078098],"ey":[-0.14087029256478756,-0.7646283781035286,-0.6288871155235082],"ez":[-0.32443880134283604,-0.564490321387476,0.7590060218753787]},"axis":[-0.14087029256478756,-0.7646283781035286,-0.6288871155235082]},{"id":8,"ring":1,"i":2,"type":"R","marks":{"P":[[-46.79,-137.4,13.72],[-45.63,-108.44,17.97],[-56.44,-84.55,31.13],[-46.79,-137.4,13.72]],"Q":[[-125.82,21.68,-1.11],[-111.74,24.63,5.57],[-116.93,37.22,19.78],[-125.82,21.68,-1.11]]},"verts":[[-46.79,-137.4,13.72],[-56.44,-84.55,31.13],[-45.63,-108.44,17.97],[-125.82,21.68,-1.11],[-116.93,37.22,19.78],[-111.74,24.63,5.57]],"tabs":[[[-124.49,21.96,-0.48],[-113.07,24.35,4.94],[-111.83,24.63,3.43],[-112.24,24.63,-7.42],[-116.95,23.65,-9.65]],[[-112.23,25.81,6.9],[-116.44,36.04,18.44],[-108.89,37.73,9.27],[-107.44,34.19,5.28],[-111.1,26.07,5.52]],[[-117.42,36.37,18.63],[-125.33,22.53,0.04],[-118.65,24.03,-8.08],[-117.72,24.33,-8.99],[-109.87,38.06,9.46]]],"tabsOutside":false,"frame":{"O":[-45.81,-110.23,2.78],"ex":[0.01896372037176125,0.10213362265676884,0.9945899157103224],"ey":[-0.4433681455289468,0.8924704717924071,-0.0831934162591048],"ez":[-0.8961389762976968,-0.43939182980756797,0.06220735534060987]},"axis":[-0.4433681455289468,0.8924704717924071,-0.0831934162591048]},{"id":9,"ring":1,"i":3,"type":"L","marks":{"P":[[-125.82,21.68,-1.11],[-111.74,24.63,5.57],[-116.93,37.22,19.78],[-125.82,21.68,-1.11]],"Q":[[-13.72,46.79,-137.4],[-17.97,45.63,-108.44],[-31.13,56.44,-84.55],[-13.72,46.79,-137.4]]},"verts":[[-125.82,21.68,-1.11],[-116.93,37.22,19.78],[-111.74,24.63,5.57],[-13.72,46.79,-137.4],[-31.13,56.44,-84.55],[-17.97,45.63,-108.44]],"tabs":[[[-14.12,46.68,-134.67],[-17.57,45.74,-111.17],[-17.3,47.18,-108.28],[-15.49,51.36,-107.85],[-13.12,52,-123.96]],[[-19.21,46.65,-106.19],[-29.89,55.42,-86.79],[-29.76,56.11,-85.4],[-20.59,53.93,-91.16],[-18.21,51.97,-95.49]],[[-30.17,55.91,-87.44],[-14.68,47.32,-134.5],[-13.68,52.64,-123.79],[-23.83,58.27,-92.97],[-30.02,56.71,-85.82]]],"tabsOutside":false,"frame":{"O":[-115.05,10.16,1.7],"ex":[0.16855519774078098,0.9353582334356901,0.31095678230042084],"ey":[0.6288871155235082,0.14087029256478756,-0.7646283781035286],"ez":[-0.7590060218753787,0.32443880134283604,-0.564490321387476]},"axis":[0.6288871155235082,0.14087029256478756,-0.7646283781035286]},{"id":10,"ring":1,"i":4,"type":"R","marks":{"P":[[-13.72,46.79,-137.4],[-17.97,45.63,-108.44],[-31.13,56.44,-84.55],[-13.72,46.79,-137.4]],"Q":[[1.11,125.82,21.68],[-5.57,111.74,24.63],[-19.78,116.93,37.22],[1.11,125.82,21.68]]},"verts":[[-13.72,46.79,-137.4],[-31.13,56.44,-84.55],[-17.97,45.63,-108.44],[1.11,125.82,21.68],[-19.78,116.93,37.22],[-5.57,111.74,24.63]],"tabs":[[[0.48,124.49,21.96],[-4.94,113.07,24.35],[-3.43,111.83,24.63],[7.42,112.24,24.63],[9.65,116.95,23.65]],[[-6.9,112.23,25.81],[-18.44,116.44,36.04],[-9.27,108.89,37.73],[-5.28,107.44,34.19],[-5.52,111.1,26.07]],[[-18.63,117.42,36.37],[-0.04,125.33,22.53],[8.08,118.65,24.03],[8.99,117.72,24.33],[-9.46,109.87,38.06]]],"tabsOutside":true,"frame":{"O":[-2.78,45.81,-110.23],"ex":[-0.9945899157103224,-0.01896372037176125,0.10213362265676884],"ey":[0.0831934162591048,0.4433681455289468,0.8924704717924071],"ez":[-0.06220735534060987,0.8961389762976968,-0.43939182980756797]},"axis":[0.0831934162591048,0.4433681455289468,0.8924704717924071]},{"id":11,"ring":1,"i":5,"type":"L","marks":{"P":[[1.11,125.82,21.68],[-5.57,111.74,24.63],[-19.78,116.93,37.22],[1.11,125.82,21.68]],"Q":[[137.4,13.72,46.79],[108.44,17.97,45.63],[84.55,31.13,56.44],[137.4,13.72,46.79]]},"verts":[[1.11,125.82,21.68],[-19.78,116.93,37.22],[-5.57,111.74,24.63],[137.4,13.72,46.79],[84.55,31.13,56.44],[108.44,17.97,45.63]],"tabs":[[[134.67,14.12,46.68],[111.17,17.57,45.74],[108.28,17.3,47.18],[107.85,15.49,51.36],[123.96,13.12,52]],[[106.19,19.21,46.65],[86.79,29.89,55.42],[85.4,29.76,56.11],[91.16,20.59,53.93],[95.49,18.21,51.97]],[[87.44,30.17,55.91],[134.5,14.68,47.32],[123.79,13.68,52.64],[92.97,23.83,58.27],[85.82,30.02,56.71]]],"tabsOutside":true,"frame":{"O":[-1.7,115.05,10.16],"ex":[-0.31095678230042084,-0.16855519774078098,0.9353582334356901],"ey":[0.7646283781035286,-0.6288871155235082,0.14087029256478756],"ez":[0.564490321387476,0.7590060218753787,0.32443880134283604]},"axis":[0.7646283781035286,-0.6288871155235082,0.14087029256478756]},{"id":12,"ring":2,"i":0,"type":"R","marks":{"P":[[-137.4,-13.72,46.79],[-108.44,-17.97,45.63],[-84.55,-31.13,56.44],[-137.4,-13.72,46.79]],"Q":[[21.68,1.11,125.82],[24.63,-5.57,111.74],[37.22,-19.78,116.93],[21.68,1.11,125.82]]},"verts":[[-137.4,-13.72,46.79],[-84.55,-31.13,56.44],[-108.44,-17.97,45.63],[21.68,1.11,125.82],[37.22,-19.78,116.93],[24.63,-5.57,111.74]],"tabs":[[[21.96,0.48,124.49],[24.35,-4.94,113.07],[24.63,-3.43,111.83],[24.63,7.42,112.24],[23.65,9.65,116.95]],[[25.81,-6.9,112.23],[36.04,-18.44,116.44],[37.73,-9.27,108.89],[34.19,-5.28,107.44],[26.07,-5.52,111.1]],[[36.37,-18.63,117.42],[22.53,-0.04,125.33],[24.03,8.08,118.65],[24.33,8.99,117.72],[38.06,-9.46,109.87]]],"tabsOutside":false,"frame":{"O":[-110.23,-2.78,45.81],"ex":[0.10213362265676884,-0.9945899157103224,-0.01896372037176125],"ey":[0.8924704717924071,0.0831934162591048,0.4433681455289468],"ez":[-0.43939182980756797,-0.06220735534060987,0.8961389762976968]},"axis":[0.8924704717924071,0.0831934162591048,0.4433681455289468]},{"id":13,"ring":2,"i":1,"type":"L","marks":{"P":[[21.68,1.11,125.82],[24.63,-5.57,111.74],[37.22,-19.78,116.93],[21.68,1.11,125.82]],"Q":[[46.79,137.4,13.72],[45.63,108.44,17.97],[56.44,84.55,31.13],[46.79,137.4,13.72]]},"verts":[[21.68,1.11,125.82],[37.22,-19.78,116.93],[24.63,-5.57,111.74],[46.79,137.4,13.72],[56.44,84.55,31.13],[45.63,108.44,17.97]],"tabs":[[[46.68,134.67,14.12],[45.74,111.17,17.57],[47.18,108.28,17.3],[51.36,107.85,15.49],[52,123.96,13.12]],[[46.65,106.19,19.21],[55.42,86.79,29.89],[56.11,85.4,29.76],[53.93,91.16,20.59],[51.97,95.49,18.21]],[[55.91,87.44,30.17],[47.32,134.5,14.68],[52.64,123.79,13.68],[58.27,92.97,23.83],[56.71,85.82,30.02]]],"tabsOutside":false,"frame":{"O":[10.16,-1.7,115.05],"ex":[0.9353582334356901,-0.31095678230042084,-0.16855519774078098],"ey":[0.14087029256478756,0.7646283781035286,-0.6288871155235082],"ez":[0.32443880134283604,0.564490321387476,0.7590060218753787]},"axis":[0.14087029256478756,0.7646283781035286,-0.6288871155235082]},{"id":14,"ring":2,"i":2,"type":"R","marks":{"P":[[46.79,137.4,13.72],[45.63,108.44,17.97],[56.44,84.55,31.13],[46.79,137.4,13.72]],"Q":[[125.82,-21.68,-1.11],[111.74,-24.63,5.57],[116.93,-37.22,19.78],[125.82,-21.68,-1.11]]},"verts":[[46.79,137.4,13.72],[56.44,84.55,31.13],[45.63,108.44,17.97],[125.82,-21.68,-1.11],[116.93,-37.22,19.78],[111.74,-24.63,5.57]],"tabs":[[[124.49,-21.96,-0.48],[113.07,-24.35,4.94],[111.83,-24.63,3.43],[112.24,-24.63,-7.42],[116.95,-23.65,-9.65]],[[112.23,-25.81,6.9],[116.44,-36.04,18.44],[108.89,-37.73,9.27],[107.44,-34.19,5.28],[111.1,-26.07,5.52]],[[117.42,-36.37,18.63],[125.33,-22.53,0.04],[118.65,-24.03,-8.08],[117.72,-24.33,-8.99],[109.87,-38.06,9.46]]],"tabsOutside":true,"frame":{"O":[45.81,110.23,2.78],"ex":[-0.01896372037176125,-0.10213362265676884,0.9945899157103224],"ey":[0.4433681455289468,-0.8924704717924071,-0.0831934162591048],"ez":[0.8961389762976968,0.43939182980756797,0.06220735534060987]},"axis":[0.4433681455289468,-0.8924704717924071,-0.0831934162591048]},{"id":15,"ring":2,"i":3,"type":"L","marks":{"P":[[125.82,-21.68,-1.11],[111.74,-24.63,5.57],[116.93,-37.22,19.78],[125.82,-21.68,-1.11]],"Q":[[13.72,-46.79,-137.4],[17.97,-45.63,-108.44],[31.13,-56.44,-84.55],[13.72,-46.79,-137.4]]},"verts":[[125.82,-21.68,-1.11],[116.93,-37.22,19.78],[111.74,-24.63,5.57],[13.72,-46.79,-137.4],[31.13,-56.44,-84.55],[17.97,-45.63,-108.44]],"tabs":[[[14.12,-46.68,-134.67],[17.57,-45.74,-111.17],[17.3,-47.18,-108.28],[15.49,-51.36,-107.85],[13.12,-52,-123.96]],[[19.21,-46.65,-106.19],[29.89,-55.42,-86.79],[29.76,-56.11,-85.4],[20.59,-53.93,-91.16],[18.21,-51.97,-95.49]],[[30.17,-55.91,-87.44],[14.68,-47.32,-134.5],[13.68,-52.64,-123.79],[23.83,-58.27,-92.97],[30.02,-56.71,-85.82]]],"tabsOutside":true,"frame":{"O":[115.05,-10.16,1.7],"ex":[-0.16855519774078098,-0.9353582334356901,0.31095678230042084],"ey":[-0.6288871155235082,-0.14087029256478756,-0.7646283781035286],"ez":[0.7590060218753787,-0.32443880134283604,-0.564490321387476]},"axis":[-0.6288871155235082,-0.14087029256478756,-0.7646283781035286]},{"id":16,"ring":2,"i":4,"type":"R","marks":{"P":[[13.72,-46.79,-137.4],[17.97,-45.63,-108.44],[31.13,-56.44,-84.55],[13.72,-46.79,-137.4]],"Q":[[-1.11,-125.82,21.68],[5.57,-111.74,24.63],[19.78,-116.93,37.22],[-1.11,-125.82,21.68]]},"verts":[[13.72,-46.79,-137.4],[31.13,-56.44,-84.55],[17.97,-45.63,-108.44],[-1.11,-125.82,21.68],[19.78,-116.93,37.22],[5.57,-111.74,24.63]],"tabs":[[[-0.48,-124.49,21.96],[4.94,-113.07,24.35],[3.43,-111.83,24.63],[-7.42,-112.24,24.63],[-9.65,-116.95,23.65]],[[6.9,-112.23,25.81],[18.44,-116.44,36.04],[9.27,-108.89,37.73],[5.28,-107.44,34.19],[5.52,-111.1,26.07]],[[18.63,-117.42,36.37],[0.04,-125.33,22.53],[-8.08,-118.65,24.03],[-8.99,-117.72,24.33],[9.46,-109.87,38.06]]],"tabsOutside":false,"frame":{"O":[2.78,-45.81,-110.23],"ex":[0.9945899157103224,0.01896372037176125,0.10213362265676884],"ey":[-0.0831934162591048,-0.4433681455289468,0.8924704717924071],"ez":[0.06220735534060987,-0.8961389762976968,-0.43939182980756797]},"axis":[-0.0831934162591048,-0.4433681455289468,0.8924704717924071]},{"id":17,"ring":2,"i":5,"type":"L","marks":{"P":[[-1.11,-125.82,21.68],[5.57,-111.74,24.63],[19.78,-116.93,37.22],[-1.11,-125.82,21.68]],"Q":[[-137.4,-13.72,46.79],[-108.44,-17.97,45.63],[-84.55,-31.13,56.44],[-137.4,-13.72,46.79]]},"verts":[[-1.11,-125.82,21.68],[19.78,-116.93,37.22],[5.57,-111.74,24.63],[-137.4,-13.72,46.79],[-84.55,-31.13,56.44],[-108.44,-17.97,45.63]],"tabs":[[[-134.67,-14.12,46.68],[-111.17,-17.57,45.74],[-108.28,-17.3,47.18],[-107.85,-15.49,51.36],[-123.96,-13.12,52]],[[-106.19,-19.21,46.65],[-86.79,-29.89,55.42],[-85.4,-29.76,56.11],[-91.16,-20.59,53.93],[-95.49,-18.21,51.97]],[[-87.44,-30.17,55.91],[-134.5,-14.68,47.32],[-123.79,-13.68,52.64],[-92.97,-23.83,58.27],[-85.82,-30.02,56.71]]],"tabsOutside":false,"frame":{"O":[1.7,-115.05,10.16],"ex":[0.31095678230042084,0.16855519774078098,0.9353582334356901],"ey":[-0.7646283781035286,0.6288871155235082,0.14087029256478756],"ez":[-0.564490321387476,-0.7590060218753787,0.32443880134283604]},"axis":[-0.7646283781035286,0.6288871155235082,0.14087029256478756]},{"id":18,"ring":3,"i":0,"type":"R","marks":{"P":[[-137.4,13.72,-46.79],[-108.44,17.97,-45.63],[-84.55,31.13,-56.44],[-137.4,13.72,-46.79]],"Q":[[21.68,-1.11,-125.82],[24.63,5.57,-111.74],[37.22,19.78,-116.93],[21.68,-1.11,-125.82]]},"verts":[[-137.4,13.72,-46.79],[-84.55,31.13,-56.44],[-108.44,17.97,-45.63],[21.68,-1.11,-125.82],[37.22,19.78,-116.93],[24.63,5.57,-111.74]],"tabs":[[[21.96,-0.48,-124.49],[24.35,4.94,-113.07],[24.63,3.43,-111.83],[24.63,-7.42,-112.24],[23.65,-9.65,-116.95]],[[25.81,6.9,-112.23],[36.04,18.44,-116.44],[37.73,9.27,-108.89],[34.19,5.28,-107.44],[26.07,5.52,-111.1]],[[36.37,18.63,-117.42],[22.53,0.04,-125.33],[24.03,-8.08,-118.65],[24.33,-8.99,-117.72],[38.06,9.46,-109.87]]],"tabsOutside":true,"frame":{"O":[-110.23,2.78,-45.81],"ex":[0.10213362265676884,0.9945899157103224,0.01896372037176125],"ey":[0.8924704717924071,-0.0831934162591048,-0.4433681455289468],"ez":[-0.43939182980756797,0.06220735534060987,-0.8961389762976968]},"axis":[0.8924704717924071,-0.0831934162591048,-0.4433681455289468]},{"id":19,"ring":3,"i":1,"type":"L","marks":{"P":[[21.68,-1.11,-125.82],[24.63,5.57,-111.74],[37.22,19.78,-116.93],[21.68,-1.11,-125.82]],"Q":[[46.79,-137.4,-13.72],[45.63,-108.44,-17.97],[56.44,-84.55,-31.13],[46.79,-137.4,-13.72]]},"verts":[[21.68,-1.11,-125.82],[37.22,19.78,-116.93],[24.63,5.57,-111.74],[46.79,-137.4,-13.72],[56.44,-84.55,-31.13],[45.63,-108.44,-17.97]],"tabs":[[[46.68,-134.67,-14.12],[45.74,-111.17,-17.57],[47.18,-108.28,-17.3],[51.36,-107.85,-15.49],[52,-123.96,-13.12]],[[46.65,-106.19,-19.21],[55.42,-86.79,-29.89],[56.11,-85.4,-29.76],[53.93,-91.16,-20.59],[51.97,-95.49,-18.21]],[[55.91,-87.44,-30.17],[47.32,-134.5,-14.68],[52.64,-123.79,-13.68],[58.27,-92.97,-23.83],[56.71,-85.82,-30.02]]],"tabsOutside":false,"frame":{"O":[10.16,1.7,-115.05],"ex":[0.9353582334356901,0.31095678230042084,0.16855519774078098],"ey":[0.14087029256478756,-0.7646283781035286,0.6288871155235082],"ez":[0.32443880134283604,-0.564490321387476,-0.7590060218753787]},"axis":[0.14087029256478756,-0.7646283781035286,0.6288871155235082]},{"id":20,"ring":3,"i":2,"type":"R","marks":{"P":[[46.79,-137.4,-13.72],[45.63,-108.44,-17.97],[56.44,-84.55,-31.13],[46.79,-137.4,-13.72]],"Q":[[125.82,21.68,1.11],[111.74,24.63,-5.57],[116.93,37.22,-19.78],[125.82,21.68,1.11]]},"verts":[[46.79,-137.4,-13.72],[56.44,-84.55,-31.13],[45.63,-108.44,-17.97],[125.82,21.68,1.11],[116.93,37.22,-19.78],[111.74,24.63,-5.57]],"tabs":[[[124.49,21.96,0.48],[113.07,24.35,-4.94],[111.83,24.63,-3.43],[112.24,24.63,7.42],[116.95,23.65,9.65]],[[112.23,25.81,-6.9],[116.44,36.04,-18.44],[108.89,37.73,-9.27],[107.44,34.19,-5.28],[111.1,26.07,-5.52]],[[117.42,36.37,-18.63],[125.33,22.53,-0.04],[118.65,24.03,8.08],[117.72,24.33,8.99],[109.87,38.06,-9.46]]],"tabsOutside":false,"frame":{"O":[45.81,-110.23,-2.78],"ex":[-0.01896372037176125,0.10213362265676884,-0.9945899157103224],"ey":[0.4433681455289468,0.8924704717924071,0.0831934162591048],"ez":[0.8961389762976968,-0.43939182980756797,-0.06220735534060987]},"axis":[0.4433681455289468,0.8924704717924071,0.0831934162591048]},{"id":21,"ring":3,"i":3,"type":"L","marks":{"P":[[125.82,21.68,1.11],[111.74,24.63,-5.57],[116.93,37.22,-19.78],[125.82,21.68,1.11]],"Q":[[13.72,46.79,137.4],[17.97,45.63,108.44],[31.13,56.44,84.55],[13.72,46.79,137.4]]},"verts":[[125.82,21.68,1.11],[116.93,37.22,-19.78],[111.74,24.63,-5.57],[13.72,46.79,137.4],[31.13,56.44,84.55],[17.97,45.63,108.44]],"tabs":[[[14.12,46.68,134.67],[17.57,45.74,111.17],[17.3,47.18,108.28],[15.49,51.36,107.85],[13.12,52,123.96]],[[19.21,46.65,106.19],[29.89,55.42,86.79],[29.76,56.11,85.4],[20.59,53.93,91.16],[18.21,51.97,95.49]],[[30.17,55.91,87.44],[14.68,47.32,134.5],[13.68,52.64,123.79],[23.83,58.27,92.97],[30.02,56.71,85.82]]],"tabsOutside":false,"frame":{"O":[115.05,10.16,-1.7],"ex":[-0.16855519774078098,0.9353582334356901,-0.31095678230042084],"ey":[-0.6288871155235082,0.14087029256478756,0.7646283781035286],"ez":[0.7590060218753787,0.32443880134283604,0.564490321387476]},"axis":[-0.6288871155235082,0.14087029256478756,0.7646283781035286]},{"id":22,"ring":3,"i":4,"type":"R","marks":{"P":[[13.72,46.79,137.4],[17.97,45.63,108.44],[31.13,56.44,84.55],[13.72,46.79,137.4]],"Q":[[-1.11,125.82,-21.68],[5.57,111.74,-24.63],[19.78,116.93,-37.22],[-1.11,125.82,-21.68]]},"verts":[[13.72,46.79,137.4],[31.13,56.44,84.55],[17.97,45.63,108.44],[-1.11,125.82,-21.68],[19.78,116.93,-37.22],[5.57,111.74,-24.63]],"tabs":[[[-0.48,124.49,-21.96],[4.94,113.07,-24.35],[3.43,111.83,-24.63],[-7.42,112.24,-24.63],[-9.65,116.95,-23.65]],[[6.9,112.23,-25.81],[18.44,116.44,-36.04],[9.27,108.89,-37.73],[5.28,107.44,-34.19],[5.52,111.1,-26.07]],[[18.63,117.42,-36.37],[0.04,125.33,-22.53],[-8.08,118.65,-24.03],[-8.99,117.72,-24.33],[9.46,109.87,-38.06]]],"tabsOutside":false,"frame":{"O":[2.78,45.81,110.23],"ex":[0.9945899157103224,-0.01896372037176125,-0.10213362265676884],"ey":[-0.0831934162591048,0.4433681455289468,-0.8924704717924071],"ez":[0.06220735534060987,0.8961389762976968,0.43939182980756797]},"axis":[-0.0831934162591048,0.4433681455289468,-0.8924704717924071]},{"id":23,"ring":3,"i":5,"type":"L","marks":{"P":[[-1.11,125.82,-21.68],[5.57,111.74,-24.63],[19.78,116.93,-37.22],[-1.11,125.82,-21.68]],"Q":[[-137.4,13.72,-46.79],[-108.44,17.97,-45.63],[-84.55,31.13,-56.44],[-137.4,13.72,-46.79]]},"verts":[[-1.11,125.82,-21.68],[19.78,116.93,-37.22],[5.57,111.74,-24.63],[-137.4,13.72,-46.79],[-84.55,31.13,-56.44],[-108.44,17.97,-45.63]],"tabs":[[[-134.67,14.12,-46.68],[-111.17,17.57,-45.74],[-108.28,17.3,-47.18],[-107.85,15.49,-51.36],[-123.96,13.12,-52]],[[-106.19,19.21,-46.65],[-86.79,29.89,-55.42],[-85.4,29.76,-56.11],[-91.16,20.59,-53.93],[-95.49,18.21,-51.97]],[[-87.44,30.17,-55.91],[-134.5,14.68,-47.32],[-123.79,13.68,-52.64],[-92.97,23.83,-58.27],[-85.82,30.02,-56.71]]],"tabsOutside":true,"frame":{"O":[1.7,115.05,-10.16],"ex":[0.31095678230042084,-0.16855519774078098,-0.9353582334356901],"ey":[-0.7646283781035286,-0.6288871155235082,-0.14087029256478756],"ez":[-0.564490321387476,0.7590060218753787,-0.32443880134283604]},"axis":[-0.7646283781035286,-0.6288871155235082,-0.14087029256478756]}],"steps":[{"n":1,"piece":"a17","name":"arm 17","arm":17,"ring":2,"sub":null,"from":null,"to":null,"verts":[[-1.11,-125.82,21.68],[19.78,-116.93,37.22],[5.57,-111.74,24.63],[-137.4,-13.72,46.79],[-84.55,-31.13,56.44],[-108.44,-17.97,45.63]],"path":[[25.44,359.1,0],[0,0,0],[0,0,0]],"minGapMm":null,"closest":null,"does":[],"waits":[{"with":"a12","joint":"inside"}],"label":"C6","html":"<b>Step 1: C6</b> <span class=\"small\">(template L)</span><br>Nothing of its ring is in yet: hold it where the animation puts it (low-tack tape to a neighbour helps). Fold its tabs in now, ready for C1. <span class=\"small\">Nothing else is near it on the way in.</span>"},{"n":2,"piece":"a16","name":"arm 16","arm":16,"ring":2,"sub":null,"from":null,"to":null,"verts":[[13.72,-46.79,-137.4],[31.13,-56.44,-84.55],[17.97,-45.63,-108.44],[-1.11,-125.82,21.68],[19.78,-116.93,37.22],[5.57,-111.74,24.63]],"path":[[15.05,347.2,-58.39],[10.09,-8.3,-1.86],[0,0,0]],"minGapMm":null,"closest":null,"does":[{"with":"a17","joint":"inside","role":"gives"}],"waits":[],"label":"C5","html":"<b>Step 2: C5</b> <span class=\"small\">(template R)</span><br>Push its tabs into the open end of C6, along C6's length. <span class=\"small\">Nothing else is near it on the way in.</span>"},{"n":3,"piece":"a12","name":"arm 12","arm":12,"ring":2,"sub":null,"from":null,"to":null,"verts":[[-137.4,-13.72,46.79],[-84.55,-31.13,56.44],[-108.44,-17.97,45.63],[21.68,1.11,125.82],[37.22,-19.78,116.93],[24.63,-5.57,111.74]],"path":[[37.22,360.2,5.85],[11.78,1.1,5.85],[0,0,0]],"minGapMm":96.98,"closest":"arm 16","does":[{"with":"a17","joint":"inside","role":"receives"}],"waits":[{"with":"a13","joint":"inside"}],"label":"C1","html":"<b>Step 3: C1</b> <span class=\"small\">(template R)</span><br>Slide it along its own length onto C6's tabs (they end up inside it). Fold its tabs in now, ready for C2. <span class=\"small\">Nothing else is near it on the way in.</span>"},{"n":4,"piece":"a13","name":"arm 13","arm":13,"ring":2,"sub":null,"from":null,"to":null,"verts":[[21.68,1.11,125.82],[37.22,-19.78,116.93],[24.63,-5.57,111.74],[46.79,137.4,13.72],[56.44,84.55,31.13],[45.63,108.44,17.97]],"path":[[27.3,369.19,-8.3],[1.86,10.09,-8.3],[0,0,0]],"minGapMm":109.89,"closest":"arm 17","does":[{"with":"a12","joint":"inside","role":"receives"}],"waits":[{"with":"a14","joint":"inside"}],"label":"C2","html":"<b>Step 4: C2</b> <span class=\"small\">(template L)</span><br>Slide it along its own length onto C1's tabs (they end up inside it). Fold its tabs in now, ready for C3. <span class=\"small\">Nothing else is near it on the way in.</span>"},{"n":5,"piece":"a6","name":"arm 6","arm":6,"ring":1,"sub":null,"from":null,"to":null,"verts":[[137.4,13.72,46.79],[84.55,31.13,56.44],[108.44,17.97,45.63],[-21.68,-1.11,125.82],[-37.22,19.78,116.93],[-24.63,5.57,111.74]],"path":[[-49.78,270.9,-231.81],[0,0,0],[0,0,0]],"minGapMm":1.82,"closest":"arm 13","does":[],"waits":[{"with":"a7","joint":"inside"}],"label":"B1","html":"<b>Step 5: B1</b> <span class=\"small\">(template R)</span><br>Nothing of its ring is in yet: hold it where the animation puts it (low-tack tape to a neighbour helps). Fold its tabs in now, ready for B2. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">1.82 mm</b> (C2).</span>"},{"n":6,"piece":"a3","name":"arm 3","arm":3,"ring":0,"sub":null,"from":null,"to":null,"verts":[[-125.82,-21.68,1.11],[-116.93,-37.22,-19.78],[-111.74,-24.63,-5.57],[-13.72,-46.79,137.4],[-31.13,-56.44,84.55],[-17.97,-45.63,108.44]],"path":[[219.03,166.5,-232.18],[0,0,0],[0,0,0]],"minGapMm":1.82,"closest":"arm 12","does":[],"waits":[{"with":"a4","joint":"inside"}],"label":"A4","html":"<b>Step 6: A4</b> <span class=\"small\">(template L)</span><br>Nothing of its ring is in yet: hold it where the animation puts it (low-tack tape to a neighbour helps). Fold its tabs in now, ready for A5. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">1.82 mm</b> (C1).</span>"},{"n":7,"piece":"a7","name":"arm 7","arm":7,"ring":1,"sub":null,"from":null,"to":null,"verts":[[-21.68,-1.11,125.82],[-37.22,19.78,116.93],[-24.63,5.57,111.74],[-46.79,-137.4,13.72],[-56.44,-84.55,31.13],[-45.63,-108.44,17.97]],"path":[[254.03,-253.99,-76.38],[-1.86,-10.09,-8.3],[0,0,0]],"minGapMm":1.82,"closest":"arm 12","does":[{"with":"a6","joint":"inside","role":"receives"}],"waits":[{"with":"a8","joint":"inside"}],"label":"B2","html":"<b>Step 7: B2</b> <span class=\"small\">(template L)</span><br>Slide it along its own length onto B1's tabs (they end up inside it). Fold its tabs in now, ready for B3. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">1.82 mm</b> (C1).</span>"},{"n":8,"piece":"a4","name":"arm 4","arm":4,"ring":0,"sub":null,"from":null,"to":null,"verts":[[-13.72,-46.79,137.4],[-31.13,-56.44,84.55],[-17.97,-45.63,108.44],[1.11,-125.82,-21.68],[-19.78,-116.93,-37.22],[-5.57,-111.74,-24.63]],"path":[[9.84,29.25,-369.96],[1.1,-5.85,-11.78],[0,0,0]],"minGapMm":1.82,"closest":"arm 7","does":[{"with":"a3","joint":"inside","role":"receives"}],"waits":[{"with":"a5","joint":"inside"}],"label":"A5","html":"<b>Step 8: A5</b> <span class=\"small\">(template R)</span><br>Slide it along its own length onto A4's tabs (they end up inside it). Fold its tabs in now, ready for A6. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">1.82 mm</b> (B2).</span>"},{"n":9,"piece":"a5","name":"arm 5","arm":5,"ring":0,"sub":null,"from":null,"to":null,"verts":[[1.11,-125.82,-21.68],[-19.78,-116.93,-37.22],[-5.57,-111.74,-24.63],[137.4,-13.72,-46.79],[84.55,-31.13,-56.44],[108.44,-17.97,-45.63]],"path":[[217.53,236,-188.2],[10.09,8.3,-1.86],[0,0,0]],"minGapMm":1.82,"closest":"arm 16","does":[{"with":"a4","joint":"inside","role":"receives"}],"waits":[{"with":"a0","joint":"inside"}],"label":"A6","html":"<b>Step 9: A6</b> <span class=\"small\">(template L)</span><br>Slide it along its own length onto A5's tabs (they end up inside it). Fold its tabs in now, ready for A1. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">1.82 mm</b> (C5).</span>"},{"n":10,"piece":"a19","name":"arm 19","arm":19,"ring":3,"sub":null,"from":null,"to":null,"verts":[[21.68,-1.11,-125.82],[37.22,19.78,-116.93],[24.63,5.57,-111.74],[46.79,-137.4,-13.72],[56.44,-84.55,-31.13],[45.63,-108.44,-17.97]],"path":[[207.44,227.7,-186.34],[0,0,0],[0,0,0]],"minGapMm":1.82,"closest":"arm 16","does":[],"waits":[{"with":"a20","joint":"inside"}],"label":"D2","html":"<b>Step 10: D2</b> <span class=\"small\">(template L)</span><br>Nothing of its ring is in yet: hold it where the animation puts it (low-tack tape to a neighbour helps). Fold its tabs in now, ready for D3. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">1.82 mm</b> (C5).</span>"},{"n":11,"piece":"a20","name":"arm 20","arm":20,"ring":3,"sub":null,"from":null,"to":null,"verts":[[46.79,-137.4,-13.72],[56.44,-84.55,-31.13],[45.63,-108.44,-17.97],[125.82,21.68,1.11],[116.93,37.22,-19.78],[111.74,24.63,-5.57]],"path":[[31.29,370.88,1.1],[5.85,11.78,1.1],[0,0,0]],"minGapMm":1.82,"closest":"arm 5","does":[{"with":"a19","joint":"inside","role":"receives"}],"waits":[{"with":"a21","joint":"inside"}],"label":"D3","html":"<b>Step 11: D3</b> <span class=\"small\">(template R)</span><br>Slide it along its own length onto D2's tabs (they end up inside it). Fold its tabs in now, ready for D4. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">1.82 mm</b> (A6).</span>"},{"n":12,"piece":"a21","name":"arm 21","arm":21,"ring":3,"sub":null,"from":null,"to":null,"verts":[[125.82,21.68,1.11],[116.93,37.22,-19.78],[111.74,24.63,-5.57],[13.72,46.79,137.4],[31.13,56.44,84.55],[17.97,45.63,108.44]],"path":[[17.14,360.96,10.09],[-8.3,1.86,10.09],[0,0,0]],"minGapMm":1.82,"closest":"arm 6","does":[{"with":"a20","joint":"inside","role":"receives"}],"waits":[{"with":"a22","joint":"inside"}],"label":"D4","html":"<b>Step 12: D4</b> <span class=\"small\">(template L)</span><br>Slide it along its own length onto D3's tabs (they end up inside it). Fold its tabs in now, ready for D5. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">1.82 mm</b> (B1).</span>"},{"n":13,"piece":"a22","name":"arm 22","arm":22,"ring":3,"sub":null,"from":null,"to":null,"verts":[[13.72,46.79,137.4],[31.13,56.44,84.55],[17.97,45.63,108.44],[-1.11,125.82,-21.68],[19.78,116.93,-37.22],[5.57,111.74,-24.63]],"path":[[24.34,364.95,-11.78],[-1.1,5.85,-11.78],[0,0,0]],"minGapMm":1.82,"closest":"arm 13","does":[{"with":"a21","joint":"inside","role":"receives"}],"waits":[{"with":"a23","joint":"inside"}],"label":"D5","html":"<b>Step 13: D5</b> <span class=\"small\">(template R)</span><br>Slide it along its own length onto D4's tabs (they end up inside it). Fold its tabs in now, ready for D6. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">1.82 mm</b> (C2).</span>"},{"n":14,"piece":"a2","name":"arm 2","arm":2,"ring":0,"sub":null,"from":null,"to":null,"verts":[[-46.79,137.4,-13.72],[-56.44,84.55,-31.13],[-45.63,108.44,-17.97],[-125.82,-21.68,1.11],[-116.93,-37.22,-19.78],[-111.74,-24.63,-5.57]],"path":[[17.14,360.96,-10.09],[-8.3,1.86,-10.09],[0,0,0]],"minGapMm":34.07,"closest":"arm 17","does":[{"with":"a3","joint":"inside","role":"gives"}],"waits":[],"label":"A3","html":"<b>Step 14: A3</b> <span class=\"small\">(template R)</span><br>Push its tabs into the open end of A4, along A4's length. <span class=\"small\">Nothing else is near it on the way in.</span>"},{"n":15,"piece":"a23","name":"arm 23","arm":23,"ring":3,"sub":null,"from":null,"to":null,"verts":[[-1.11,125.82,-21.68],[19.78,116.93,-37.22],[5.57,111.74,-24.63],[-137.4,13.72,-46.79],[-84.55,31.13,-56.44],[-108.44,17.97,-45.63]],"path":[[38.7,332.8,-106.12],[-10.09,-8.3,-1.86],[0,0,0]],"minGapMm":1.82,"closest":"arm 2","does":[{"with":"a22","joint":"inside","role":"receives"}],"waits":[{"with":"a18","joint":"outside"}],"label":"D6","html":"<b>Step 15: D6</b> <span class=\"small\">(template L)</span><br>Slide it along its own length onto D5's tabs (they end up inside it). Keep its tabs folded back against itself until D1 is in. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">1.82 mm</b> (A3).</span>"},{"n":16,"piece":"a8","name":"arm 8","arm":8,"ring":1,"sub":null,"from":null,"to":null,"verts":[[-46.79,-137.4,13.72],[-56.44,-84.55,31.13],[-45.63,-108.44,17.97],[-125.82,21.68,-1.11],[-116.93,37.22,19.78],[-111.74,24.63,5.57]],"path":[[19.59,370.88,-1.1],[-5.85,11.78,-1.1],[0,0,0]],"minGapMm":1.82,"closest":"arm 17","does":[{"with":"a7","joint":"inside","role":"receives"}],"waits":[{"with":"a9","joint":"inside"}],"label":"B3","html":"<b>Step 16: B3</b> <span class=\"small\">(template R)</span><br>Slide it along its own length onto B2's tabs (they end up inside it). Fold its tabs in now, ready for B4. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">1.82 mm</b> (C6).</span>"},{"n":17,"piece":"a9","name":"arm 9","arm":9,"ring":1,"sub":null,"from":null,"to":null,"verts":[[-125.82,21.68,-1.11],[-116.93,37.22,19.78],[-111.74,24.63,5.57],[-13.72,46.79,-137.4],[-31.13,56.44,-84.55],[-17.97,45.63,-108.44]],"path":[[183.31,-15.24,-324.23],[8.3,1.86,-10.09],[0,0,0]],"minGapMm":1.82,"closest":"arm 2","does":[{"with":"a8","joint":"inside","role":"receives"}],"waits":[{"with":"a10","joint":"inside"}],"label":"B4","html":"<b>Step 17: B4</b> <span class=\"small\">(template L)</span><br>Slide it along its own length onto B3's tabs (they end up inside it). Fold its tabs in now, ready for B5. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">1.82 mm</b> (A3).</span>"},{"n":18,"piece":"a18","name":"arm 18","arm":18,"ring":3,"sub":null,"from":null,"to":null,"verts":[[-137.4,13.72,-46.79],[-84.55,31.13,-56.44],[-108.44,17.97,-45.63],[21.68,-1.11,-125.82],[37.22,19.78,-116.93],[24.63,5.57,-111.74]],"path":[[-120.68,148.5,-304.93],[0,0,0],[0,0,0]],"minGapMm":1.82,"closest":"arm 9","does":[{"with":"a23","joint":"outside","role":"receives"},{"with":"a19","joint":"outside","role":"gives"}],"waits":[],"label":"D1 — closes D","html":"<b>Step 18: D1</b> <span class=\"small\">(template R, closes ring D)</span><br>Lower it into place as the animation shows; nothing slides. Then fold D6's tabs over its outside and glue them; then fold its own tabs over the outside of D2 and glue them. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">1.82 mm</b> (B4).</span>"},{"n":19,"piece":"a1.2","name":"arm 1 piece 3","arm":1,"ring":0,"sub":2,"from":61.8,"to":null,"verts":[[-30.81,50.66,-85.06],[-47.5,36.04,-71.02],[-33.17,40.8,-73.61],[-46.79,137.4,-13.72],[-56.44,84.55,-31.13],[-45.63,108.44,-17.97]],"path":[[46.65,365.48,52.12],[5.85,11.78,-1.1],[0,0,0]],"minGapMm":0.68,"closest":"arm 9","does":[{"with":"a2","joint":"inside","role":"gives"}],"waits":[],"label":"A2 top piece","html":"<b>Step 19: A2 top piece</b> <span class=\"small\">(one of the three pieces of A2)</span><br>Push its tabs into the open end of A3, along A3's length. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">0.68 mm</b> (B4).</span>"},{"n":20,"piece":"a10","name":"arm 10","arm":10,"ring":1,"sub":null,"from":null,"to":null,"verts":[[-13.72,46.79,-137.4],[-31.13,56.44,-84.55],[-17.97,45.63,-108.44],[1.11,125.82,21.68],[-19.78,116.93,37.22],[-5.57,111.74,24.63]],"path":[[24.53,109.35,355.78],[1.1,5.85,11.78],[0,0,0]],"minGapMm":1.82,"closest":"arm 1 piece 3","does":[{"with":"a9","joint":"inside","role":"receives"}],"waits":[{"with":"a11","joint":"outside"}],"label":"B5","html":"<b>Step 20: B5</b> <span class=\"small\">(template R)</span><br>Slide it along its own length onto B4's tabs (they end up inside it). Keep its tabs folded back against itself until B6 is in. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">1.82 mm</b> (A2 top piece).</span>"},{"n":21,"piece":"a11","name":"arm 11","arm":11,"ring":1,"sub":null,"from":null,"to":null,"verts":[[1.11,125.82,21.68],[-19.78,116.93,37.22],[-5.57,111.74,24.63],[137.4,13.72,46.79],[84.55,31.13,56.44],[108.44,17.97,45.63]],"path":[[295.76,-69.3,-193.19],[0,0,0],[0,0,0]],"minGapMm":0.84,"closest":"arm 13","does":[{"with":"a10","joint":"outside","role":"receives"},{"with":"a6","joint":"outside","role":"gives"}],"waits":[],"label":"B6 — closes B","html":"<b>Step 21: B6</b> <span class=\"small\">(template L, closes ring B)</span><br>Lower it into place as the animation shows; nothing slides. Then fold B5's tabs over its outside and glue them; then fold its own tabs over the outside of B1 and glue them. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">0.84 mm</b> (C2).</span>"},{"n":22,"piece":"a14","name":"arm 14","arm":14,"ring":2,"sub":null,"from":null,"to":null,"verts":[[46.79,137.4,13.72],[56.44,84.55,31.13],[45.63,108.44,17.97],[125.82,-21.68,-1.11],[116.93,-37.22,19.78],[111.74,-24.63,5.57]],"path":[[113.1,-354.68,-23.84],[5.85,-11.78,-1.1],[0,0,0]],"minGapMm":1.82,"closest":"arm 11","does":[{"with":"a13","joint":"inside","role":"receives"}],"waits":[{"with":"a15","joint":"outside"}],"label":"C3","html":"<b>Step 22: C3</b> <span class=\"small\">(template R)</span><br>Slide it along its own length onto C2's tabs (they end up inside it). Keep its tabs folded back against itself until C4 is in. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">1.82 mm</b> (B6).</span>"},{"n":23,"piece":"a15","name":"arm 15","arm":15,"ring":2,"sub":null,"from":null,"to":null,"verts":[[125.82,-21.68,-1.11],[116.93,-37.22,19.78],[111.74,-24.63,5.57],[13.72,-46.79,-137.4],[31.13,-56.44,-84.55],[17.97,-45.63,-108.44]],"path":[[-84.85,209.7,-280.05],[0,0,0],[0,0,0]],"minGapMm":1.82,"closest":"arm 20","does":[{"with":"a14","joint":"outside","role":"receives"},{"with":"a16","joint":"outside","role":"gives"}],"waits":[],"label":"C4 — closes C","html":"<b>Step 23: C4</b> <span class=\"small\">(template L, closes ring C)</span><br>Lower it into place as the animation shows; nothing slides. Then fold C3's tabs over its outside and glue them; then fold its own tabs over the outside of C5 and glue them. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">1.82 mm</b> (D3).</span>"},{"n":24,"piece":"a1.1","name":"arm 1 piece 2","arm":1,"ring":0,"sub":1,"from":30,"to":61.8,"verts":[[-26.33,26.34,-105.06],[-43.02,11.72,-91.02],[-28.69,16.49,-93.6],[-30.81,50.66,-85.06],[-47.5,36.04,-71.02],[-33.17,40.8,-73.61]],"path":[[316.55,-8.1,-171.27],[0,0,0],[0,0,0]],"minGapMm":1.82,"closest":"arm 9","does":[{"with":"a1.2","joint":"patch","role":"gives"}],"waits":[],"label":"A2 middle piece","html":"<b>Step 24: A2 middle piece</b> <span class=\"small\">(one of the three pieces of A2)</span><br>Lower it into place as the animation shows; nothing slides. Then glue a small paper patch across the straight seam with A2 top piece, on each face you can reach. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">1.82 mm</b> (B4).</span>"},{"n":25,"piece":"a0","name":"arm 0","arm":0,"ring":0,"sub":null,"from":null,"to":null,"verts":[[137.4,-13.72,-46.79],[84.55,-31.13,-56.44],[108.44,-17.97,-45.63],[-21.68,1.11,-125.82],[-37.22,-19.78,-116.93],[-24.63,-5.57,-111.74]],"path":[[-368.16,32.6,-45.91],[-11.78,1.1,-5.85],[0,0,0]],"minGapMm":1.82,"closest":"arm 15","does":[{"with":"a5","joint":"inside","role":"receives"}],"waits":[{"with":"a1.0","joint":"outside"}],"label":"A1","html":"<b>Step 25: A1</b> <span class=\"small\">(template R)</span><br>Slide it along its own length onto A6's tabs (they end up inside it). Keep its tabs folded back against itself until A2 bottom piece is in. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">1.82 mm</b> (C4).</span>"},{"n":26,"piece":"a1.0","name":"arm 1 piece 1","arm":1,"ring":0,"sub":0,"from":null,"to":30,"verts":[[-21.68,1.11,-125.82],[-37.22,-19.78,-116.93],[-24.63,-5.57,-111.74],[-26.33,26.34,-105.06],[-43.02,11.72,-91.02],[-28.69,16.49,-93.6]],"path":[[-84.85,209.7,-280.05],[0,0,0],[0,0,0]],"minGapMm":1.82,"closest":"arm 18","does":[{"with":"a0","joint":"outside","role":"receives"},{"with":"a1.1","joint":"patch","role":"gives"}],"waits":[],"label":"A2 bottom piece — closes A","html":"<b>Step 26: A2 bottom piece</b> <span class=\"small\">(one of the three pieces of A2, closes ring A)</span><br>Lower it into place as the animation shows; nothing slides. Then fold A1's tabs over its outside and glue them; then glue a small paper patch across the straight seam with A2 middle piece, on each face you can reach. <span class=\"small\">Closest it comes to anything on the way in: <b class=\"num\">1.82 mm</b> (D1).</span>"}],"split":{"arm":1,"type":"L","cuts":[30,61.8],"cutHeights":[41.19,72.99]},"jointRuleMm":3.9968028886505635e-14,"outsideJoints":["a1.0>a1.1","a1.1>a1.2","a0>a1.0","a14>a15","a15>a16","a10>a11","a11>a6","a23>a18","a18>a19"],"tabDepthMm":12,"tabInsetMm":1.44,"flapMm":7.2,"checks":{"link":{"symmetry":"exact, |T| = 12","linking":[0,0,0,0,0,0],"linkingSlop":6.52014e-15,"sublinkCrossings":[8,14,14,12],"everyTripleBorromean":true},"mirror":[5.3533e-16,2.81774e-16,5.3533e-16,1.94413e-16,5.3533e-16,2.81774e-16],"twistDeg":1.06562e-14,"frameClosure":6.56817e-16,"solids":{"pairs":276,"closestNonNeighbours":{"d":0.0151868,"a":5,"b":20},"neighbourOverlap":2.77556e-17,"cutFaceMismatch":3.2398e-16,"shortestCrease":1.13695},"congruence":{"R":4.44089e-16,"L":4.44089e-16,"LisMirrorOfR":3.7238e-16},"nets":{"R":{"foldError":5.55112e-17,"worstOverlapOnSheet":0,"where":null,"tabAreas":[0.00780527,0.00748455,0.0194726],"faceWidths":[0.127487,0.127654,0.218815]},"L":{"foldError":5.55112e-17,"worstOverlapOnSheet":0,"where":null,"tabAreas":[0.00916014,0.00686076,0.016629],"faceWidths":[0.127487,0.127654,0.218815]}},"tabs":{"offPlane":1.80411e-16,"minInsetFromCreases":0.012,"clearanceToOtherArms":0.0338034,"tabToTabInSameJoint":0.00616726},"verdict":{"link":"PASS","jointsClose":"PASS","neighboursMeetCleanly":"PASS","armsApart":"PASS","armsWellFormed":"PASS","oneTemplate":"PASS","netsFold":"PASS","netsCutFromOneSheet":"PASS","tabsSeated":"PASS"}}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
+<script>(function () {
+  'use strict';
+  const T = window.THREE;
+  const D = JSON.parse(document.getElementById('model').textContent);
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const RINGVAR = ['--ringA', '--ringB', '--ringC', '--ringD'];
+  const ringColour = (r) => css(RINGVAR[r]);
+  const all = [];
+  if (!T) { document.querySelectorAll('.view').forEach((v) => { v.innerHTML = '<p class="small" style="padding:12px">3D view needs WebGL and the three.js script, which did not load.</p>'; }); return; }
+
+  // ---------------------------------------------------------------- viewer core
+  function viewer(el, { az = 0.6, el: elev = 0.35 } = {}) {
+    const canvas = document.createElement('canvas');
+    el.prepend(canvas);
+    let renderer;
+    try { renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+    catch (e) { el.innerHTML = '<p class="small" style="padding:12px">This browser could not start WebGL.</p>'; return null; }
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    const scene = new T.Scene();
+    const camera = new T.PerspectiveCamera(34, 1, 1, 10000);
+    scene.add(new T.HemisphereLight(0xffffff, 0x5a6068, 0.75));
+    const key = new T.DirectionalLight(0xffffff, 0.55); scene.add(key);
+    const fill = new T.DirectionalLight(0xffffff, 0.25); fill.position.set(-1, 0.6, -0.8); scene.add(fill);
+    const root = new T.Group(); scene.add(root);
+    const V = { el, canvas, renderer, scene, camera, root, az, el0: elev, elv: elev, dist: 500, target: new T.Vector3(), radius: 200, frame: null, dirty: true };
+    const place = () => {
+      const r = V.dist, ce = Math.cos(V.elv);
+      camera.position.set(V.target.x + r * ce * Math.cos(V.az), V.target.y + r * Math.sin(V.elv), V.target.z + r * ce * Math.sin(V.az));
+      camera.up.set(0, 1, 0); camera.lookAt(V.target);
+      camera.near = Math.max(0.5, r - V.radius * 2.5); camera.far = r + V.radius * 3;
+      camera.updateProjectionMatrix();
+      key.position.copy(camera.position);
+    };
+    V.fit = (centre, radius) => {
+      V.target.set(centre[0], centre[1], centre[2]); V.radius = radius;
+      const v = camera.fov * Math.PI / 360, h = Math.atan(Math.tan(v) * (camera.aspect || 1));
+      V.dist = radius / Math.sin(Math.min(v, h)) * 1.05; V.dirty = true;
+    };
+    V.request = () => { V.dirty = true; };
+    const resize = () => {
+      const w = el.clientWidth, h = el.clientHeight;
+      if (!w || !h) return;
+      renderer.setSize(w, h, false); camera.aspect = w / h; V.dirty = true;
+    };
+    new ResizeObserver(resize).observe(el); resize();
+    // drag to turn, wheel / pinch to zoom (the wheel only after you have clicked in, so scrolling past works)
+    const live = new Map(); let pinch = 0, engaged = false;
+    canvas.addEventListener('pointerdown', (e) => { engaged = true; canvas.setPointerCapture(e.pointerId); live.set(e.pointerId, [e.clientX, e.clientY]); });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!live.has(e.pointerId)) return;
+      const was = live.get(e.pointerId); live.set(e.pointerId, [e.clientX, e.clientY]);
+      if (live.size === 1) { V.az += (e.clientX - was[0]) * 0.008; V.elv = Math.max(-1.45, Math.min(1.45, V.elv + (e.clientY - was[1]) * 0.008)); }
+      else if (live.size === 2) { const [a, b] = [...live.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) V.dist *= pinch / d; pinch = d; }
+      V.dirty = true;
+    });
+    const drop = (e) => { live.delete(e.pointerId); if (live.size < 2) pinch = 0; };
+    canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
+    canvas.addEventListener('pointerleave', () => { if (!live.size) engaged = false; });
+    canvas.addEventListener('wheel', (e) => { if (!engaged) return; e.preventDefault(); V.dist *= Math.exp(e.deltaY * 0.0012); V.dirty = true; }, { passive: false });
+    // labels pinned to points in the scene: an anchor object (moves with whatever it is attached to) and a chip
+    const layer = el.querySelector('.chips');
+    V.labels = [];
+    V.label = (parent, at, text, cls, away) => {
+      const anchor = new T.Object3D(); anchor.position.set(at[0], at[1], at[2]); parent.add(anchor);
+      let centre = null;
+      if (away) { centre = new T.Object3D(); centre.position.set(away[0], away[1], away[2]); parent.add(centre); }
+      const chip = document.createElement('span'); chip.className = 'chip ' + (cls || ''); chip.textContent = text; layer.appendChild(chip);
+      V.labels.push({ anchor, chip, centre }); return chip;
+    };
+    const v3 = new T.Vector3(), c3 = new T.Vector3();
+    const placeLabels = () => {
+      const w = el.clientWidth, h = el.clientHeight;
+      V.labels.forEach(({ anchor, chip, centre }) => {
+        anchor.updateWorldMatrix(true, false); anchor.getWorldPosition(v3); v3.project(camera);
+        const vis = anchor.visible !== false && v3.z < 1 && chip.dataset.hide !== '1';
+        chip.style.display = vis ? '' : 'none';
+        let x = (v3.x + 1) / 2 * w, y = (1 - v3.y) / 2 * h;
+        if (centre) {   // push the chip out from the centre, so labels round a small face do not pile up
+          centre.updateWorldMatrix(true, false); centre.getWorldPosition(c3); c3.project(camera);
+          const cx = (c3.x + 1) / 2 * w, cy = (1 - c3.y) / 2 * h, d = Math.hypot(x - cx, y - cy) || 1;
+          x += (x - cx) / d * 26; y += (y - cy) / d * 26;
+          chip.style.transform = 'translate(-50%, -50%)';
+        }
+        chip.style.left = x.toFixed(1) + 'px'; chip.style.top = y.toFixed(1) + 'px';
+      });
+    };
+    V.tick = (now) => { if (V.frame) V.frame(now); if (V.dirty) { place(); renderer.render(scene, camera); if (layer) placeLabels(); V.dirty = false; } };
+    all.push(V); (window.__views = window.__views || {})[el.id] = V;
+    return V;
+  }
+  (function loop(now) { all.forEach((V) => V.tick(now)); requestAnimationFrame(loop); })(0);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => all.forEach((V) => V.request()));
+
+  // ---------------------------------------------------------------- geometry
+  const geomOf = (tris) => {
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(tris.flat(2), 3));
+    g.computeVertexNormals();
+    return g;
+  };
+  const fan = (poly) => { const out = []; for (let i = 1; i + 1 < poly.length; i++) out.push([poly[0], poly[i], poly[i + 1]]); return out; };
+  /** An arm (or a piece of one): 2k corners, start ring then end ring. */
+  function solidTris(v) {
+    const k = v.length / 2, S = v.slice(0, k), E = v.slice(k), tris = [];
+    for (let j = 0; j < k; j++) { const j2 = (j + 1) % k; tris.push([S[j], E[j2], S[j2]], [S[j], E[j], E[j2]]); }
+    tris.push(...fan([...S].reverse()), ...fan(E));
+    return tris;
+  }
+  function solidEdges(v) {
+    const k = v.length / 2, S = v.slice(0, k), E = v.slice(k), segs = [];
+    for (let j = 0; j < k; j++) { const j2 = (j + 1) % k; segs.push(S[j], E[j], S[j], S[j2], E[j], E[j2]); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(segs.flat(), 3)); return g;
+  }
+  const paper = (colour, o = {}) => new T.MeshStandardMaterial({ color: colour, roughness: 0.92, metalness: 0, flatShading: true, side: T.DoubleSide,
+    transparent: !!o.opacity, opacity: o.opacity ?? 1, depthWrite: !o.opacity, polygonOffset: !!o.offset, polygonOffsetFactor: o.offset || 0, polygonOffsetUnits: o.offset || 0 });
+  const lineMat = (o = 0.45) => new T.LineBasicMaterial({ color: 0x1d2126, transparent: true, opacity: o });
+  function armGroup(verts, colour, o = {}) {
+    const g = new T.Group();
+    g.add(new T.Mesh(geomOf(solidTris(verts)), paper(colour, o)));
+    g.add(new T.LineSegments(solidEdges(verts), lineMat(o.opacity ? 0.3 : 0.5)));
+    return g;
+  }
+  function flatGroup(poly, colour, o = {}) {
+    const g = new T.Group();
+    g.add(new T.Mesh(geomOf(fan(poly)), paper(colour, o)));
+    const loop = []; poly.forEach((p, i) => loop.push(p, poly[(i + 1) % poly.length]));
+    const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(loop.flat(), 3));
+    g.add(new T.LineSegments(lg, lineMat(0.6)));
+    return g;
+  }
+  const sphereOf = (pts) => {
+    const c = [0, 1, 2].map((k) => pts.reduce((s, p) => s + p[k], 0) / pts.length);
+    return { c, r: Math.max(...pts.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]))) };
+  };
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+  const unit = (a) => mul(a, 1 / Math.hypot(...a));
+  const lerp = (a, b, s) => add(a, mul(sub(b, a), s));
+  const outward = (tab, eps) => { // nudge an outside tab off the face it lies on so it can be seen
+    const n = unit([0, 1, 2].map((k) => { const u = sub(tab[1], tab[0]), v = sub(tab[2], tab[0]); return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]][k]; }));
+    return tab.map((p) => add(p, mul(n, eps)));
+  };
+  const centroid = (pts) => [0, 1, 2].map((k) => pts.reduce((s, p) => s + p[k], 0) / pts.length);
+  function tabFacing(tab, arm) { // which side of its face is outside the arm it lies in? point the nudge that way
+    const c = centroid(tab), a = centroid(arm.verts);
+    const u = sub(tab[1], tab[0]), v = sub(tab[2], tab[0]);
+    const n = unit([u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]);
+    const s = (c[0] - a[0]) * n[0] + (c[1] - a[1]) * n[1] + (c[2] - a[2]) * n[2];
+    return s >= 0 ? n : mul(n, -1);
+  }
+
+  // ---------------------------------------------------------------- 1. the model
+  (function model() {
+    const el = document.getElementById('v-model'); if (!el) return;
+    const V = viewer(el, { az: 0.9, el: 0.35 }); if (!V) return;
+    const groups = [[], [], [], []];
+    const insideTabs = [];
+    D.arms.forEach((a) => {
+      const g = armGroup(a.verts, ringColour(a.ring)); V.root.add(g); groups[a.ring].push(g);
+      a.tabs.forEach((t) => {
+        if (a.tabsOutside) { const n = tabFacing(t, D.arms[a.id % 6 === 5 ? a.id - 5 : a.id + 1]); const tg = flatGroup(t.map((p) => add(p, mul(n, 0.35))), ringColour(a.ring)); V.root.add(tg); groups[a.ring].push(tg); }
+        else { const tg = flatGroup(t, ringColour(a.ring), { opacity: 0.9 }); tg.visible = false; V.root.add(tg); insideTabs.push([a.ring, tg]); groups[a.ring].push(tg); }
+      });
+    });
+    const s = sphereOf(D.arms.flatMap((a) => a.verts)); V.fit(s.c, s.r);
+    const shown = [true, true, true, true]; let xray = false;
+    const apply = () => {
+      groups.forEach((gs, r) => gs.forEach((g) => { g.visible = shown[r]; }));
+      insideTabs.forEach(([r, g]) => { g.visible = shown[r] && xray; });
+      V.root.traverse((o) => { if (o.isMesh && o.material && !o.material.transparent && xray) { o.material.transparent = true; o.material.opacity = 0.35; o.material.depthWrite = false; o.material.needsUpdate = true; } else if (o.isMesh && !xray && o.material.opacity === 0.35) { o.material.transparent = false; o.material.opacity = 1; o.material.depthWrite = true; o.material.needsUpdate = true; } });
+      V.request();
+    };
+    document.querySelectorAll('[data-ring]').forEach((b) => b.addEventListener('click', () => { const r = +b.dataset.ring; shown[r] = !shown[r]; b.classList.toggle('on', shown[r]); apply(); }));
+    const xb = document.getElementById('xray'); if (xb) xb.addEventListener('click', () => { xray = !xray; xb.classList.toggle('on', xray); apply(); });
+    let spin = true; el.addEventListener('pointerdown', () => { spin = false; });
+    V.frame = () => { if (spin) { V.az += 0.0025; V.request(); } };
+    // close-ups of the two kinds of corner, seen from outside the model
+    document.querySelectorAll('[data-corner]').forEach((b) => b.addEventListener('click', () => {
+      const i = +b.dataset.corner, c = D.rings[0][i], r = Math.hypot(...c);
+      [0, 1, 2, 3].forEach((q) => { shown[q] = q === 0; }); document.querySelectorAll('[data-ring]').forEach((x) => x.classList.toggle('on', +x.dataset.ring === 0)); apply();
+      spin = false; V.target.set(c[0], c[1], c[2]); V.radius = 60; V.dist = 170;
+      V.az = Math.atan2(c[2] / r, c[0] / r); V.elv = Math.asin(Math.max(-1, Math.min(1, c[1] / r)));
+      V.request();
+    }));
+    document.querySelectorAll('[data-whole]').forEach((b) => b.addEventListener('click', () => {
+      [0, 1, 2, 3].forEach((q) => { shown[q] = true; }); document.querySelectorAll('[data-ring]').forEach((x) => x.classList.add('on')); apply();
+      V.fit(s.c, s.r); spin = false;
+    }));
+  })();
+
+  // ---------------------------------------------------------------- 2. one ring and its mirror planes
+  (function mirrors() {
+    const el = document.getElementById('v-mirror'); if (!el) return;
+    const V = viewer(el, { az: 0.3, el: 0.6 }); if (!V) return;
+    const A = D.arms.filter((a) => a.ring === 0);
+    const tint = new T.Color(ringColour(0)).lerp(new T.Color('#ffffff'), 0.45);
+    A.forEach((a) => V.root.add(armGroup(a.verts, a.type === 'R' ? ringColour(0) : tint)));
+    const ring = D.rings[0], n = ring.length;
+    const hub = centroid(ring), axis = unit(D.arms[0].axis.map((_, k) => 0).map((_, k) => [1, 1, 1][k]));
+    ring.forEach((c, i) => {
+      const tin = unit(sub(c, ring[(i + n - 1) % n])), tout = unit(sub(ring[(i + 1) % n], c));
+      const m = unit(add(tin, tout));
+      // a square of the mirror plane through this corner, reaching across to the ring's axis
+      const u = unit(sub(sub(hub, c), mul(m, (hub[0] - c[0]) * m[0] + (hub[1] - c[1]) * m[1] + (hub[2] - c[2]) * m[2])));
+      const w = [m[1] * u[2] - m[2] * u[1], m[2] * u[0] - m[0] * u[2], m[0] * u[1] - m[1] * u[0]];
+      const R = 0.42 * Math.hypot(...sub(ring[1], ring[0]));
+      const quad = [add(c, mul(u, -0.25 * R)), add(c, mul(u, 1.1 * R)), add(add(c, mul(u, 1.1 * R)), mul(w, 0)), c];
+      const sq = [add(add(c, mul(u, -0.3 * R)), mul(w, -0.7 * R)), add(add(c, mul(u, 1.15 * R)), mul(w, -0.7 * R)), add(add(c, mul(u, 1.15 * R)), mul(w, 0.7 * R)), add(add(c, mul(u, -0.3 * R)), mul(w, 0.7 * R))];
+      const g = flatGroup(sq, css('--accent'), { opacity: 0.18 }); g.renderOrder = 2; V.root.add(g);
+    });
+    const s = sphereOf(A.flatMap((a) => a.verts)); V.fit(s.c, s.r * 1.05);
+  })();
+
+  // ---------------------------------------------------------------- 3. folding an arm
+  function posed(chain, s) {
+    const T3 = new Map();
+    const rot = (ax, a) => { const [x, y, z] = ax, c = Math.cos(a), sn = Math.sin(a), C = 1 - c;
+      return [[c + x * x * C, x * y * C - z * sn, x * z * C + y * sn], [y * x * C + z * sn, c + y * y * C, y * z * C - x * sn], [z * x * C - y * sn, z * y * C + x * sn, c + z * z * C]]; };
+    const mv = (M, v) => [0, 1, 2].map((r) => M[r][0] * v[0] + M[r][1] * v[1] + M[r][2] * v[2]);
+    const mm = (A, B) => A.map((r) => [0, 1, 2].map((j) => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+    for (const P of chain) {
+      if (!P.parent) { T3.set(P.id, { R: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], t: [0, 0, 0] }); continue; }
+      const par = T3.get(P.parent), h = [P.hinge[0][0], P.hinge[0][1], 0], Rl = rot(P.axis, P.angle * s);
+      T3.set(P.id, { R: mm(par.R, Rl), t: add(mv(par.R, sub(h, mv(Rl, h))), par.t) });
+    }
+    return T3;
+  }
+  const matOf = ({ R, t }) => new T.Matrix4().set(R[0][0], R[0][1], R[0][2], t[0], R[1][0], R[1][1], R[1][2], t[1], R[2][0], R[2][1], R[2][2], t[2], 0, 0, 0, 1);
+  function netGroup(net, colour) {
+    // inside of the tube (the side you draw on) is +z of the flat pattern: plain paper; the outside is coloured
+    const parts = new Map();
+    net.chain.forEach((P) => {
+      const poly = P.poly.map(([x, y]) => [x, y, 0]);
+      const g = new T.Group(); g.matrixAutoUpdate = false;
+      const front = new T.Mesh(geomOf(fan(poly)), new T.MeshStandardMaterial({ color: css('--panel') || '#fffdf8', roughness: 0.95, side: T.FrontSide, flatShading: true }));
+      const back = new T.Mesh(geomOf(fan(poly)), new T.MeshStandardMaterial({ color: P.id.startsWith('tab') ? css('--tab') : P.id === 'flap' ? css('--flap') : colour, roughness: 0.92, side: T.BackSide, flatShading: true, polygonOffset: P.id === 'flap', polygonOffsetFactor: 2, polygonOffsetUnits: 2 }));
+      if (P.id === 'flap') front.material.polygonOffset = true, front.material.polygonOffsetFactor = 2, front.material.polygonOffsetUnits = 2;
+      g.add(front, back);
+      const loop = []; poly.forEach((p, i) => loop.push(p, poly[(i + 1) % poly.length]));
+      const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(loop.flat(), 3));
+      g.add(new T.LineSegments(lg, lineMat(0.7)));
+      parts.set(P.id, g);
+    });
+    return parts;
+  }
+  (function fold() {
+    const el = document.getElementById('v-fold'); if (!el) return;
+    const V = viewer(el, { az: Math.PI / 2 - 0.35, el: 0.75 }); if (!V) return;
+    let which = 'R', s = 0, playing = false, last = 0, parts = null;
+    const slider = document.getElementById('fold-s'), badge = el.querySelector('.badge');
+    // the strip lies along the screen, drawn side up: turn the pattern a quarter turn about its normal
+    const turn = new T.Group(); turn.rotation.z = -Math.PI / 2; V.root.add(turn);
+    const holder = new T.Group(); turn.add(holder);
+    const build = () => {
+      holder.clear();
+      const net = D.nets[which];
+      parts = netGroup(net, which === 'R' ? ringColour(0) : css('--ringA'));
+      parts.forEach((g) => holder.add(g));
+      el.querySelectorAll('.chips .chip').forEach((c) => c.remove()); V.labels.length = 0;
+      const k = net.faces.length;
+      net.X.forEach((x, j) => {
+        const face = parts.get('face' + Math.min(j, k - 1));
+        V.label(face, [x, net.lamS[j], 0], 'P' + j, 'p');
+        V.label(face, [x, net.lamE[j], 0], 'Q' + j, 'q');
+      });
+      const pts = net.chain.flatMap((P) => P.poly.map(([x, y]) => [x, y, 0]));
+      const c = sphereOf(pts);
+      holder.position.set(-c.c[0], -c.c[1], 0);
+      V.fit([0, 0, 0], c.r * 0.62);
+      pose();
+    };
+    const pose = () => {
+      const net = D.nets[which], T3 = posed(net.chain, s);
+      net.chain.forEach((P) => { const g = parts.get(P.id); g.matrix.copy(matOf(T3.get(P.id))); g.matrixWorldNeedsUpdate = true; });
+      if (badge) badge.textContent = `${which === 'R' ? 'arm template R' : 'arm template L'} — folded ${Math.round(s * 100)}%`;
+      // once glued, line 3 lies on line 0: show one set of names there, not two on top of each other
+      const k = net.faces.length;
+      el.querySelectorAll('.chips .chip').forEach((c) => { c.dataset.hide = s > 0.97 && /^[PQ]/.test(c.textContent) && +c.textContent.slice(1) === k ? '1' : '0'; });
+      V.request();
+    };
+    slider.addEventListener('input', () => { s = +slider.value; playing = false; pose(); });
+    document.querySelectorAll('[data-fold]').forEach((b) => b.addEventListener('click', () => {
+      which = b.dataset.fold; document.querySelectorAll('[data-fold]').forEach((x) => x.classList.toggle('on', x === b)); build();
+    }));
+    const pb = document.getElementById('fold-play');
+    pb.addEventListener('click', () => { playing = !playing; if (playing && s >= 1) s = 0; last = 0; });
+    V.frame = (now) => { if (!playing) return; if (last) { s = Math.min(1, s + (now - last) / 4000); slider.value = s; pose(); if (s >= 1) playing = false; } last = now; };
+    build();
+  })();
+
+  // ---------------------------------------------------------------- 4. a joint
+  (function joint() {
+    const el = document.getElementById('v-joint'); if (!el) return;
+    const V = viewer(el, { az: 0.4, el: 0.4 }); if (!V) return;
+    const A0 = D.arms[0], A1 = D.arms[1];
+    const g0 = armGroup(A0.verts, ringColour(0)); V.root.add(g0);
+    A0.tabs.forEach((t) => V.root.add(flatGroup(t, css('--tab'))));
+    const g1 = armGroup(A1.verts, css('--ringA'), { opacity: 0.45 }); V.root.add(g1);
+    const mid = [0, 1, 2].map((k) => (A0.marks.Q[0][k] + A0.marks.Q[1][k] + A0.marks.Q[2][k]) / 3);
+    const qChips = [0, 1, 2].map((j) => V.label(V.root, A0.marks.Q[j], 'A1 Q' + j, 'q', mid));
+    const pChips = [0, 1, 2].map((j) => V.label(g1, A1.marks.P[j], 'A2 P' + j, 'p', mid));
+    const corner = D.rings[0][1];
+    // frame the corner from outside the model, a tube's length or so across
+    V.fit(corner, 45);
+    // look at the corner cut at a slant: along its normal, tipped toward the outside of the bend and across it
+    const cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const m = unit(add(A0.axis, A1.axis)), out = unit(sub(A1.axis, A0.axis)), side = unit(cr(A0.axis, A1.axis));
+    const look = unit(add(add(m, mul(out, 0.6)), mul(side, 0.7)));
+    V.az = Math.atan2(look[2], look[0]); V.elv = Math.asin(look[1]);
+    const D0 = D.tabDepthMm + 3;
+    let f = 1, playing = false, last = 0;
+    const slider = document.getElementById('joint-s');
+    const pose = () => {
+      const d = mul(A1.axis, f * D0 * 2.2); g1.position.set(d[0], d[1], d[2]);
+      const joined = f < 0.02;   // together: one name per corner
+      qChips.forEach((c, j) => { c.textContent = joined ? `Q${j} = P${j}` : `A1 Q${j}`; });
+      pChips.forEach((c) => { c.dataset.hide = joined ? '1' : '0'; });
+      V.request();
+    };
+    slider.addEventListener('input', () => { f = 1 - +slider.value; playing = false; pose(); });
+    document.getElementById('joint-play').addEventListener('click', () => { playing = !playing; if (playing && f <= 0) f = 1; last = 0; });
+    V.frame = (now) => { if (!playing) return; if (last) { f = Math.max(0, f - (now - last) / 2500); slider.value = 1 - f; pose(); if (f <= 0) playing = false; } last = now; };
+    pose();
+  })();
+
+  // ---------------------------------------------------------------- 5. the weave, step by step
+  (function weave() {
+    const el = document.getElementById('v-weave'); if (!el) return;
+    const V = viewer(el, { az: 0.9, el: 0.35 }); if (!V) return;
+    const steps = D.steps, N = steps.length;
+    const groups = steps.map((st) => { const g = armGroup(st.verts, ringColour(st.ring)); g.visible = false; V.root.add(g); return g; });
+    // tabs belong to the piece that carries them (the last piece of each arm); outside ones appear once both sides are in
+    const carrier = new Map(); steps.forEach((st, k) => { const lastPiece = steps.filter((x) => x.arm === st.arm).at(-1); if (lastPiece === st) carrier.set(st.arm, k); });
+    const tabs = [];
+    D.arms.forEach((a) => {
+      const k = carrier.get(a.id);
+      const nextArm = D.arms[a.ring * 6 + (a.i + 1) % 6];
+      const nextFirst = steps.findIndex((x) => x.arm === nextArm.id);
+      a.tabs.forEach((t) => {
+        const tg = flatGroup(a.tabsOutside ? t.map((p) => add(p, mul(tabFacing(t, nextArm), 0.35))) : t, a.tabsOutside ? ringColour(a.ring) : css('--tab'));
+        tg.visible = false; V.root.add(tg); tabs.push({ g: tg, k, nk: nextFirst, outside: a.tabsOutside });
+      });
+    });
+    const s = sphereOf(D.arms.flatMap((a) => a.verts)); V.fit(s.c, s.r);
+    let cur = 0, u = 1, playing = false, last = 0, auto = false;
+    const slider = document.getElementById('weave-s'), info = document.getElementById('weave-info'), list = document.getElementById('weave-list');
+    slider.max = N; slider.value = 1;
+    steps.forEach((st, k) => { const d = document.createElement('div'); d.innerHTML = `<span class="dot" style="background:${ringColour(st.ring)}"></span>${st.n}. ${st.label}`; d.addEventListener('click', () => go(k, 0)); list.appendChild(d); });
+    const along = (path, f) => { // position along a polyline, by length
+      const L = []; let tot = 0; for (let i = 0; i + 1 < path.length; i++) { const l = Math.hypot(...sub(path[i + 1], path[i])); L.push(l); tot += l; }
+      let d = f * tot; for (let i = 0; i < L.length; i++) { if (d <= L[i] || i === L.length - 1) return lerp(path[i], path[i + 1], L[i] ? Math.min(1, d / L[i]) : 1); d -= L[i]; }
+      return path[path.length - 1];
+    };
+    function show() {
+      groups.forEach((g, k) => { g.visible = k <= cur; g.position.set(0, 0, 0); });
+      const p = along(steps[cur].path, u); groups[cur].position.set(p[0], p[1], p[2]);
+      tabs.forEach((t) => {
+        if (t.outside) t.g.visible = cur > Math.max(t.k, t.nk) || (cur === Math.max(t.k, t.nk) && u >= 1);
+        else t.g.visible = t.k < cur || (t.k === cur && u >= 1);
+        if (t.k === cur && !t.outside) t.g.position.set(p[0], p[1], p[2]); else t.g.position.set(0, 0, 0);
+        if (t.k === cur && !t.outside) t.g.visible = true;
+      });
+      info.innerHTML = steps[cur].html;
+      [...list.children].forEach((d, k) => d.classList.toggle('cur', k === cur));
+      const row = list.children[cur];
+      if (row && auto) { // scroll the list only, never the page
+        const top = row.offsetTop - list.offsetTop, bottom = top + row.offsetHeight;
+        if (top < list.scrollTop) list.scrollTop = top; else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+      }
+      slider.value = cur + 1;
+      V.request();
+    }
+    function go(k, uu) { cur = Math.max(0, Math.min(N - 1, k)); u = uu; playing = uu < 1; last = 0; auto = true; show(); }
+    slider.addEventListener('input', () => go(+slider.value - 1, 0));
+    document.getElementById('weave-prev').addEventListener('click', () => go(cur - 1, 0));
+    document.getElementById('weave-next').addEventListener('click', () => go(cur + 1, 0));
+    document.getElementById('weave-all').addEventListener('click', () => { cur = N - 1; u = 1; playing = false; show(); });
+    V.frame = (now) => { if (!playing) return; if (last) { u = Math.min(1, u + (now - last) / 2600); show(); if (u >= 1) playing = false; } last = now; };
+    go(0, 0);
+  })();
+
+})();
+</script>

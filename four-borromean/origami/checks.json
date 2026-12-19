@@ -1,0 +1,96 @@
+{
+ "link": {
+  "symmetry": "exact, |T| = 12",
+  "linking": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "linkingSlop": 6.52013709700021e-15,
+  "sublinkCrossings": [
+   8,
+   14,
+   14,
+   12
+  ],
+  "everyTripleBorromean": true
+ },
+ "mirror": [
+  5.3533015581491455e-16,
+  2.8177377798042847e-16,
+  5.3533015581491455e-16,
+  1.944128986425528e-16,
+  5.3533015581491455e-16,
+  2.8177377798042847e-16
+ ],
+ "twistDeg": 1.0656225773875552e-14,
+ "frameClosure": 6.568167990716596e-16,
+ "solids": {
+  "pairs": 276,
+  "closestNonNeighbours": {
+   "d": 0.015186796917305448,
+   "a": 5,
+   "b": 20
+  },
+  "neighbourOverlap": 2.7755575615628914e-17,
+  "cutFaceMismatch": 3.2398021848425308e-16,
+  "shortestCrease": 1.136952216754283
+ },
+ "congruence": {
+  "R": 4.440892098500626e-16,
+  "L": 4.440892098500626e-16,
+  "LisMirrorOfR": 3.7238012298709097e-16
+ },
+ "nets": {
+  "R": {
+   "foldError": 5.551115123125783e-17,
+   "worstOverlapOnSheet": 0,
+   "where": null,
+   "tabAreas": [
+    0.00780527168299433,
+    0.007484552716299067,
+    0.019472586151772747
+   ],
+   "faceWidths": [
+    0.1274869017212729,
+    0.12765417322895553,
+    0.21881542808406707
+   ]
+  },
+  "L": {
+   "foldError": 5.551115123125783e-17,
+   "worstOverlapOnSheet": 0,
+   "where": null,
+   "tabAreas": [
+    0.009160135545747433,
+    0.006860761089235612,
+    0.01662902147701098
+   ],
+   "faceWidths": [
+    0.1274869017212729,
+    0.12765417322895553,
+    0.21881542808406718
+   ]
+  }
+ },
+ "tabs": {
+  "offPlane": 1.8041124150158794e-16,
+  "minInsetFromCreases": 0.011999999999999659,
+  "clearanceToOtherArms": 0.03380338538618011,
+  "tabToTabInSameJoint": 0.006167256734599058
+ },
+ "verdict": {
+  "link": "PASS",
+  "jointsClose": "PASS",
+  "neighboursMeetCleanly": "PASS",
+  "armsApart": "PASS",
+  "armsWellFormed": "PASS",
+  "oneTemplate": "PASS",
+  "netsFold": "PASS",
+  "netsCutFromOneSheet": "PASS",
+  "tabsSeated": "PASS"
+ }
+}
