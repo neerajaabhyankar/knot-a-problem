@@ -1,0 +1,9 @@
+# Editorial and mathematical changes
+
+1. **Stronger identification of the triples.** The old argument compared Jones polynomials and relied on a small-link table. The revised draft instead gives an explicit projection and a sequence of five Reidemeister-II moves, one Reidemeister-III move, and one final Reidemeister-II move. The resulting six-crossing cyclic over/under diagram is the standard Borromean diagram. The supplied `verify.py` checks crossing order, over/under assignments, adjacency, and signs with exact fractions; the usual planar-diagram interpretation of the Reidemeister moves remains part of the mathematical argument.
+2. **More focused exposition.** Removed Milnor-invariant machinery, a group-action bundle argument, and unrelated digressions to suit a reader with basic mathematical knowledge. None is needed for the existence proof. They can be developed separately if desired.
+3. **Unsupported abstract claims removed.** The original abstract claimed two impossibility results, but the attached manuscript did not contain their proofs. We have not repeated them as established conclusions.
+4. **Figures re-rendered.** The link and its three-component sublink come from the exact 24-point geometry, not a conceptual reconstruction. The Borromean reference and tetrahedron concept drawing are separate illustrative graphics. All embedded figures are vector PDFs.
+5. **References kept conservative.** The original Miller answer was checked and explicitly retracts its claim of tetrahedral symmetry. The Freedman–Skora and Lindström–Zetterström references are published works. No new source is cited without verification, and the proof does not depend on the Jones polynomial being a complete invariant.
+
+For a formal submission, the Gauss-word reduction and diagrams should still be independently reviewed by a knot theorist; the script is a reproducibility aid, not a substitute for peer review.
