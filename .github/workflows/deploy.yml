@@ -47,6 +47,7 @@ jobs:
           node test/io.test.mjs
           node test/diagram2d.test.mjs
           node test/trace.test.mjs
+          node test/under.test.mjs
 
       - name: Build
         working-directory: editor

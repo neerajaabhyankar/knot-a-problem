@@ -62,6 +62,51 @@ export function simplifyStroke(points, epsilon = 6, minPoints = 8) {
 }
 
 /**
+ * Which stretches of a simplified stroke were drawn with U held.
+ *
+ * Simplification keeps a subset of the raw points — one in seven is typical —
+ * so asking whether a surviving point was itself marked throws nearly every
+ * mark away, and the one that happens to survive stands for a stretch that may
+ * not even contain the crossing you meant. So read the marks back by span: the
+ * flag at `i` means the segment *ending* at `i` dives, which is how liftStroke
+ * reads it, and that segment covers every raw sample between the two control
+ * points. Any marked sample in there raises it.
+ *
+ * Over-reaching by a segment is harmless — the dip just spans a little more
+ * arc than you drew. Missing the crossing is not, which is why this is `some`
+ * and not a vote.
+ *
+ * @param raw     the deduped sweep, in order
+ * @param stroke  its simplification: the same point objects, a subset
+ * @param marked  the raw samples taken with U held
+ * @returns a boolean per point of `stroke`
+ */
+export function underFlags(raw, stroke, marked) {
+  const flags = stroke.map(() => false);
+  if (!marked.size) return flags;
+
+  // Where each control point sits in the raw sweep. Both are in order and share
+  // their point objects, so one walk lines them up.
+  const at = [];
+  let i = 0;
+  for (const p of stroke) {
+    while (i < raw.length && raw[i] !== p) i++;
+    if (i >= raw.length) return stroke.map((q) => marked.has(q)); // identity broke
+    at.push(i++);
+  }
+
+  for (let k = 1; k < stroke.length; k++) {
+    for (let j = at[k - 1]; j <= at[k]; j++) {
+      if (marked.has(raw[j])) {
+        flags[k] = true;
+        break;
+      }
+    }
+  }
+  return flags;
+}
+
+/**
  * RDP again, but in 3D — used to bring an erased fragment back down from a
  * dense sample to a handful of control points.
  */
