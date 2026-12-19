@@ -1,0 +1,58 @@
+[
+ {
+  "into": "long into short",
+  "from": "long",
+  "to": "short",
+  "angle": 91.8,
+  "pairs": [
+   {
+    "q": 0,
+    "p": 0
+   },
+   {
+    "q": 1,
+    "p": 1
+   },
+   {
+    "q": 2,
+    "p": 2
+   }
+  ],
+  "tongueFace": [
+   0,
+   1
+  ],
+  "against": [
+   0,
+   1
+  ]
+ },
+ {
+  "into": "short into long",
+  "from": "short",
+  "to": "long",
+  "angle": 29,
+  "pairs": [
+   {
+    "q": 0,
+    "p": 1
+   },
+   {
+    "q": 1,
+    "p": 2
+   },
+   {
+    "q": 2,
+    "p": 0
+   }
+  ],
+  "tongueFace": [
+   0,
+   1
+  ],
+  "against": [
+   1,
+   2
+  ]
+ }
+]
