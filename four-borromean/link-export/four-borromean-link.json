@@ -1,0 +1,404 @@
+{
+ "what": "A 4-component link with tetrahedral symmetry: no two rings are linked, and every three of them form the Borromean rings.",
+ "conventions": {
+  "coordinates": "right-handed, arbitrary units; the tetrahedron the symmetry belongs to has vertices (1,1,1), (1,-1,-1), (-1,1,-1), (-1,-1,1)",
+  "rings": "each ring is a closed polygon: listed corners joined in order, last back to first",
+  "symmetry": "ring A is invariant under the 3-fold rotation (x,y,z) -> (z,x,y); rings B, C, D are its images under the three half-turns about the coordinate axes",
+  "generator": "the two corners the whole link is built from; the other four of ring A are their images under the 3-fold rotation"
+ },
+ "shapes": {
+  "max_clearance": {
+   "title": "widest gap between strands, six corners per ring",
+   "origin": "hill-climbing searches in four-borromean/tweak-knotlib (fewest-crossings.mjs and best-gap.mjs), best shape found rather than a proven maximum",
+   "used_for": "the diagrams and the editor scenes; it is the shape to use if you want the strands as far apart as possible",
+   "known_problems": "none known",
+   "rings": [
+    [
+     [
+      0.9094,
+      -0.2919,
+      -0.3866
+     ],
+     [
+      -0.2664,
+      0.004,
+      -0.8778
+     ],
+     [
+      -0.3866,
+      0.9094,
+      -0.2919
+     ],
+     [
+      -0.8778,
+      -0.2664,
+      0.004
+     ],
+     [
+      -0.2919,
+      -0.3866,
+      0.9094
+     ],
+     [
+      0.004,
+      -0.8778,
+      -0.2664
+     ]
+    ],
+    [
+     [
+      0.9094,
+      0.2919,
+      0.3866
+     ],
+     [
+      -0.2664,
+      -0.004,
+      0.8778
+     ],
+     [
+      -0.3866,
+      -0.9094,
+      0.2919
+     ],
+     [
+      -0.8778,
+      0.2664,
+      -0.004
+     ],
+     [
+      -0.2919,
+      0.3866,
+      -0.9094
+     ],
+     [
+      0.004,
+      0.8778,
+      0.2664
+     ]
+    ],
+    [
+     [
+      -0.9094,
+      -0.2919,
+      0.3866
+     ],
+     [
+      0.2664,
+      0.004,
+      0.8778
+     ],
+     [
+      0.3866,
+      0.9094,
+      0.2919
+     ],
+     [
+      0.8778,
+      -0.2664,
+      -0.004
+     ],
+     [
+      0.2919,
+      -0.3866,
+      -0.9094
+     ],
+     [
+      -0.004,
+      -0.8778,
+      0.2664
+     ]
+    ],
+    [
+     [
+      -0.9094,
+      0.2919,
+      -0.3866
+     ],
+     [
+      0.2664,
+      -0.004,
+      -0.8778
+     ],
+     [
+      0.3866,
+      -0.9094,
+      -0.2919
+     ],
+     [
+      0.8778,
+      0.2664,
+      0.004
+     ],
+     [
+      0.2919,
+      0.3866,
+      0.9094
+     ],
+     [
+      -0.004,
+      0.8778,
+      -0.2664
+     ]
+    ]
+   ],
+   "generator": [
+    [
+     0.9094,
+     -0.2919,
+     -0.3866
+    ],
+    [
+     -0.2664,
+     0.004,
+     -0.8778
+    ]
+   ],
+   "corners_per_ring": 6,
+   "circumradius": 1.030375,
+   "centre_line_clearance": 0.120994,
+   "clearance_over_circumradius": 0.117427,
+   "edge_lengths": [
+    1.308182,
+    1.085116,
+    1.308182,
+    1.085116,
+    1.308182,
+    1.085116
+   ],
+   "turn_at_each_corner_deg": [
+    125.8894,
+    85.0922,
+    125.8894,
+    85.0922,
+    125.8894,
+    85.0922
+   ],
+   "angle_between_arms_deg": [
+    54.1106,
+    94.9078,
+    54.1106,
+    94.9078,
+    54.1106,
+    94.9078
+   ],
+   "checks": {
+    "tetrahedral_symmetry": "exact, |T| = 12",
+    "pairwise_linking_numbers": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pairwise_linking_slop": 6.007714398319976e-16,
+    "three_ring_sublinks": [
+     8,
+     8,
+     8,
+     8
+    ],
+    "every_sublink_is_borromean": true
+   }
+  },
+  "origami_matched": {
+   "title": "six corners, shaped so that the cross-section comes back to itself after two corners",
+   "origin": "four-borromean/origami-model/matched.mjs: the ring was moved until the cross-section, carried round the ring by reflections in the joint planes, returns to itself after two corners (a 120-degree turn, so an equilateral-triangle tube fits)",
+   "used_for": "the paper model",
+   "known_problems": [
+    "THE CLOSURE ARGUMENT THAT PICKED THIS SHAPE IS WRONG. It reflected in the plane whose normal is t_i - t_j (which maps one arm's direction of travel onto the next's). The plane a mitre joint actually lies on is the one bisecting the elbow between the two arm BODIES, normal t_i + t_j. With the plane used here, two arms that share a corner overlap by about 0.145 in these units (11.3 mm on a 181 mm model); with the correct plane they meet at 0.000.",
+    "So this shape has no advantage over the other one until the search is redone on the correct plane. It is included only because the paper model as published was built on it."
+   ],
+   "rings": [
+    [
+     [
+      1.095091,
+      -0.247244,
+      -0.29807
+     ],
+     [
+      -0.360532,
+      -0.007701,
+      -0.615335
+     ],
+     [
+      -0.29807,
+      1.095091,
+      -0.247244
+     ],
+     [
+      -0.615335,
+      -0.360532,
+      -0.007701
+     ],
+     [
+      -0.247244,
+      -0.29807,
+      1.095091
+     ],
+     [
+      -0.007701,
+      -0.615335,
+      -0.360532
+     ]
+    ],
+    [
+     [
+      1.095091,
+      0.247244,
+      0.29807
+     ],
+     [
+      -0.360532,
+      0.007701,
+      0.615335
+     ],
+     [
+      -0.29807,
+      -1.095091,
+      0.247244
+     ],
+     [
+      -0.615335,
+      0.360532,
+      0.007701
+     ],
+     [
+      -0.247244,
+      0.29807,
+      -1.095091
+     ],
+     [
+      -0.007701,
+      0.615335,
+      0.360532
+     ]
+    ],
+    [
+     [
+      -1.095091,
+      -0.247244,
+      0.29807
+     ],
+     [
+      0.360532,
+      -0.007701,
+      0.615335
+     ],
+     [
+      0.29807,
+      1.095091,
+      0.247244
+     ],
+     [
+      0.615335,
+      -0.360532,
+      0.007701
+     ],
+     [
+      0.247244,
+      -0.29807,
+      -1.095091
+     ],
+     [
+      0.007701,
+      -0.615335,
+      0.360532
+     ]
+    ],
+    [
+     [
+      -1.095091,
+      0.247244,
+      -0.29807
+     ],
+     [
+      0.360532,
+      0.007701,
+      -0.615335
+     ],
+     [
+      0.29807,
+      -1.095091,
+      -0.247244
+     ],
+     [
+      0.615335,
+      0.360532,
+      -0.007701
+     ],
+     [
+      0.247244,
+      0.29807,
+      1.095091
+     ],
+     [
+      0.007701,
+      0.615335,
+      -0.360532
+     ]
+    ]
+   ],
+   "generator": [
+    [
+     1.095091,
+     -0.247244,
+     -0.29807
+    ],
+    [
+     -0.360532,
+     -0.007701,
+     -0.615335
+    ]
+   ],
+   "corners_per_ring": 6,
+   "circumradius": 1.161551,
+   "centre_line_clearance": 0.096977,
+   "clearance_over_circumradius": 0.083489,
+   "edge_lengths": [
+    1.508932,
+    1.164278,
+    1.508932,
+    1.164278,
+    1.508932,
+    1.164278
+   ],
+   "turn_at_each_corner_deg": [
+    151.0234,
+    88.1582,
+    151.0234,
+    88.1582,
+    151.0234,
+    88.1582
+   ],
+   "angle_between_arms_deg": [
+    28.9766,
+    91.8418,
+    28.9766,
+    91.8418,
+    28.9766,
+    91.8418
+   ],
+   "checks": {
+    "tetrahedral_symmetry": "exact, |T| = 12",
+    "pairwise_linking_numbers": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pairwise_linking_slop": 6.891201809837619e-16,
+    "three_ring_sublinks": [
+     8,
+     8,
+     8,
+     8
+    ],
+    "every_sublink_is_borromean": true
+   }
+  }
+ }
+}
